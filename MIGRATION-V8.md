@@ -68,7 +68,7 @@ Le risque est mesuré :
 ### Ce qui avance dès maintenant (indépendant de la version finale)
 
 - Migration v8 de `plugin-adminauthenticationoauth2` (D1) et de `module-workflow-forms-carto-unittree` (D2).
-- Thèmes : `library-theme-citelibre`, alignement de `theme-citelibre`.
+- Thème : alignement de `theme-citelibre` (`develop_core8`).
 - Runtime Liberty et image Jib.
 - Conversion des `*_context.xml` Spring en MicroProfile Config.
 - Templates FO/BO avec les macros v8.
@@ -200,7 +200,7 @@ octobre, qui s'en charge ?).
 
 | Dépôt | État | Travail |
 |---|---|---|
-| `library-theme-citelibre` | pas de branche v8 | créer `develop_core8` : parent 8.x, `lutece-core [8.0.0,)`, plugin.xml v8. Léger (ressources seules, aucune classe Java) |
+| `library-theme-citelibre` | **abandonnée en v8** (décision du 02/12/2026) | le thème v8 utilise le mécanisme de thèmes du core (`portal.theme.*` pour l'i18n et les propriétés du site) et n'en dépend plus. Ses correctifs v7 sont sur `develop` (`f87bbef`) ; la branche `migration-v8` poussée n'est pas utilisée |
 | `theme-citelibre` | `develop_core8` (2.0.0-SNAPSHOT), parent 8.0.1-SNAPSHOT | aligner `lutece-core` (encore `[7.0.0,)`) et le parent sur une release, publier 2.0.0-beta-01, puis 2.0.0 à l'alignement |
 | `lutece-auth-plugin-adminauthenticationoauth2` (lutece-platform) | v7 seulement | migrer en v8 (D1) |
 | `lutece-wf-module-workflow-forms-carto-unittree` (lutece-platform) | v7 seulement | migrer en v8 (D2) |
@@ -303,12 +303,20 @@ dans la même demande que pour les thèmes.
   leur retour dans le BOM ?
 - **D5 – Calendrier** : tranchée (voir §1).
 - **D6 – ServiceEZ** : qui construit son paramétrage et ses données de démo ?
+- **D7 – Mentions de Paris dans le thème v8** (`theme-citelibre`, `develop_core8`) : à poser au point
+  d'avancement du vendredi 04/12/2026. Rien n'est modifié d'ici là. Occurrences :
+  - liens sociaux de `_theme.ftl` : Facebook `paris`, Bluesky `paris.fr`, Instagram `paris_maville`,
+    LinkedIn `villedeparis` (X et GitHub pointent déjà vers Lutece) ;
+  - pied de page `cMainFooter.ftl` : « Propulsé par Lutèce · Ville de Paris », « LUTECE - Copyright ©
+    2025 Ville de Paris » (et la faute « CiteLIbre ») ;
+  - auteur du thème « Ville de Paris » dans `conf/themes/citelibre.properties` et la ligne `core_theme`
+    de `init_db_theme_citelibre.sql`.
 
 ## 10. Ordre de migration proposé
 
 0. Demander à l'équipe Lutece de rebrancher Jenkins et site-release sur les dépôts `citelibreorg` (§6).
    Cette demande est à lancer tout de suite, car elle bloque toute publication.
-1. Thèmes : `library-theme-citelibre`, puis publication de `theme-citelibre` 2.0.0-beta-01.
+1. Thème : `theme-citelibre` (`develop_core8`), puis publication de 2.0.0-beta-01.
 2. `plugin-adminauthenticationoauth2` v8 (D1), prérequis des 3 applis.
 3. Pom `packaging` v8 et runtime Liberty, avec ServiceEZ comme premier profil (le plus simple)
    pour valider la chaîne de build et l'image.
@@ -344,13 +352,13 @@ Statuts :
 
 | Appli | Starter | Artefacts v7 (dont transitifs) | ✅ | ⚠️ | ❌ | 🛠️ | 🗑️ | 🔁 | ➕ nouveaux |
 |---|---|---|---|---|---|---|---|---|---|
-| RendezVous | `appointment-starter` | 67 (15) | 51 | 0 | 2 | 2 | 10 | 2 | 8 |
-| Particip'EZ | `forms-starter` | 89 (1) | 71 | 4 | 3 | 2 | 8 | 1 | 7 |
-| ServiceEZ | `forms-starter` | 33 (14) | 24 | 0 | 2 | 2 | 4 | 1 | 39 |
+| RendezVous | `appointment-starter` | 67 (15) | 51 | 0 | 2 | 1 | 11 | 2 | 8 |
+| Particip'EZ | `forms-starter` | 89 (1) | 71 | 4 | 3 | 1 | 9 | 1 | 7 |
+| ServiceEZ | `forms-starter` | 33 (14) | 24 | 0 | 2 | 1 | 5 | 1 | 39 |
 
 À migrer, bloquant : `plugin-adminauthenticationoauth2` (3 applis, D1) et `module-workflow-forms-carto-unittree`
-(Particip'EZ, D2). À remplacer : `module-captcha-jcaptcha` (D3). Dépôts CiteLibre : `site-theme-citelibre` et
-`library-theme-citelibre`.
+(Particip'EZ, D2). À remplacer : `module-captcha-jcaptcha` (D3). Dépôt CiteLibre : `site-theme-citelibre`
+(`library-theme-citelibre` est abandonnée en v8).
 
 ### RendezVous : `appointment-starter`
 
@@ -419,7 +427,7 @@ Statuts :
 | library | `library-notifygru` | 1.3.0 *(t)* | 2.0.1-beta-02 | starter | ✅ Migré |  |
 | library | `library-rbac-api` | 1.0.0 *(t)* | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-signrequest` | 3.0.1 | 4.0.0 | starter | ✅ Migré |  |
-| library | `library-theme-citelibre` | 1.1.2 *(t)* | 2.0.0-beta-01 | transitif | 🛠️ CiteLibre : à migrer et publier | pas de branche v8, tirée par site-theme-citelibre |
+| library | `library-theme-citelibre` | 1.1.2 *(t)* | — | — | 🗑️ Abandonnée | le thème v8 n'en dépend plus (décision du 02/12/2026) |
 | library | `library-user-api` | 1.0.1 *(t)* | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-workflow-core` | 3.0.6 *(t)* | 4.0.2-beta-03 | starter | ✅ Migré |  |
 | library | `library-workgroup-api` | 1.0.0 *(t)* | 2.0.0 | starter | ✅ Migré |  |
@@ -525,7 +533,7 @@ Nouveaux en v8, apportés par `appointment-starter` (installés, pas forcément 
 | library | `library-rbac-api` | 1.0.0 | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-signrequest` | 3.0.1 | 4.0.0 | starter | ✅ Migré |  |
 | library | `library-sql-utils` | 1.0.1 | 2.1.0 | starter | ✅ Migré |  |
-| library | `library-theme-citelibre` | 1.1.2 *(t)* | 2.0.0-beta-01 | transitif | 🛠️ CiteLibre : à migrer et publier | pas de branche v8, tirée par site-theme-citelibre |
+| library | `library-theme-citelibre` | 1.1.2 *(t)* | — | — | 🗑️ Abandonnée | le thème v8 n'en dépend plus (décision du 02/12/2026) |
 | library | `library-user-api` | 1.0.1 | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-utils` | 1.0.0 | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-workflow-core` | 3.0.6 | 4.0.2-beta-03 | starter | ✅ Migré |  |
@@ -576,7 +584,7 @@ Nouveaux en v8, apportés par `forms-starter` (installés, pas forcément activ�
 | library | `library-lucene` | 5.0.3 *(t)* | 6.0.0 | starter | ✅ Migré |  |
 | library | `library-rbac-api` | 1.0.0 *(t)* | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-signrequest` | 3.0.1 *(t)* | 4.0.0 | starter | ✅ Migré |  |
-| library | `library-theme-citelibre` | 1.1.2 *(t)* | 2.0.0-beta-01 | transitif | 🛠️ CiteLibre : à migrer et publier | pas de branche v8, tirée par site-theme-citelibre |
+| library | `library-theme-citelibre` | 1.1.2 *(t)* | — | — | 🗑️ Abandonnée | le thème v8 n'en dépend plus (décision du 02/12/2026) |
 | library | `library-user-api` | 1.0.1 *(t)* | 2.0.0 | starter | ✅ Migré |  |
 | library | `library-workflow-core` | 3.0.6 *(t)* | 4.0.2-beta-03 | starter | ✅ Migré |  |
 | library | `library-workgroup-api` | 1.0.0 *(t)* | 2.0.0 | starter | ✅ Migré |  |

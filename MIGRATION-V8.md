@@ -3,6 +3,8 @@
 État au 2026-12-02, branche `migration-v8`. Document de travail : rien n'est encore généré. Les poms, la configuration
 et les dépôts ne seront modifiés qu'après validation de ce plan.
 
+L'avancement (ce qui est fait, où, et la suite) est tenu dans [JOURNAL-MIGRATION-V8.md](JOURNAL-MIGRATION-V8.md).
+
 ## 1. Décisions prises
 
 - **Starters ciblés + BOM** (pas `lutece-starter`) :

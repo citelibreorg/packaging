@@ -46,6 +46,17 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (soir) : CiteLibre thème global par défaut
+
+- `theme-citelibre` (`develop_core8`, commit `47c2cdd`, signé) : nouveau changeset
+  `init_db_theme_citelibre.sql-global-theme` à la fin de `init_db_theme_citelibre.sql`, qui met
+  `theme.globalThemeCode` à `citelibre` et `theme.globalThemeVersion` à `2.0.0`. Le changeset existant
+  n'est pas modifié (son checksum Liquibase reste le même) ; le nouveau s'appliquera aussi aux bases déjà
+  initialisées.
+- Vérifié au démarrage de ServiceEZ sur une base neuve (MariaDB jetable, tout supprimé ensuite) : les deux
+  changesets sont exécutés, `theme.globalThemeCode` vaut `citelibre` sans intervention manuelle, et la
+  page charge `themes/skin/citelibre/css/theme.min.css`.
+
 ### 2026-12-11 (fin) : premier démarrage de ServiceEZ en v8
 
 Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` avec un MariaDB 10.11 jetable
@@ -70,8 +81,8 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
     = `oauth2.server/oauth2.client` (le BO utilise ceux du FO, comme le handler).
 - Restent à traiter :
   - **le thème global** : le core initialise `theme.globalThemeCode` à `lutece` et le SQL du thème ne le
-    change pas ; pour le test, la valeur a été changée à la main en base. À corriger dans le SQL de
-    `theme-citelibre` (`develop_core8`) ou dans les données des applis ;
+    changeait pas ; pour le test, la valeur a été changée à la main en base. Corrigé le soir même dans le
+    SQL du thème (voir l'entrée suivante) ;
   - l'index Lucene de forms est dans un chemin relatif propre à la JVM (`forms.internalIndexer.lucene.indexPath`) :
     à mettre sur un volume ;
   - le conteneur tourne en root ; la surcharge `step_view.html` (v7) ; l'avertissement de licence du build
@@ -194,6 +205,6 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Thème global CiteLibre par défaut (SQL du thème), puis ServiceEZ avec la plateforme `demo` (Keycloak,
+3. Pousser le thème global (`develop_core8`), puis ServiceEZ avec la plateforme `demo` (Keycloak,
    Solr, Mailpit) ; revoir la surcharge `step_view.html` ; signaler le bug de formstopdf.
 4. `module-workflow-forms-carto-unittree` (D2).

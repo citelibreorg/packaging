@@ -22,6 +22,8 @@ récentes en haut.
 
 ## Points ouverts
 
+- **LUT-36018 (formstopdf)** : en attente d'acceptation du ticket. Contournement en place (module et
+  htmltopdf exclus de ServiceEZ) ; réintégrer le module une fois le bug corrigé, si l'export PDF est utile.
 - **D1 à D4, D6, D7** : voir [MIGRATION-V8.md](MIGRATION-V8.md) §9.
 - **D7 (mentions de Paris dans le thème v8)** : question prévue au point du vendredi 04/12/2026 ; la
   décision n'est pas encore reportée ici. Rien n'est modifié dans le thème d'ici là.
@@ -57,6 +59,8 @@ récentes en haut.
   changesets mais pas celui-ci. Correction proposée : une `precondition-sql-check` sur la colonne (sans
   effet sur le checksum). Aucune PR ni branche en cours sur le dépôt au 11/12.
 - Le pom référence le ticket dans le commentaire de l'exclusion de formstopdf / htmltopdf.
+- **Décision** : on attend que le ticket soit accepté, sans proposer de PR de notre côté. En attendant, on
+  garde le contournement : formstopdf et htmltopdf exclus de ServiceEZ (pas d'export PDF).
 
 ### 2026-12-11 (nuit, fin) : fichiers de l'image datés au build
 

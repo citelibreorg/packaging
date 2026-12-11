@@ -16,7 +16,7 @@ récentes en haut.
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
-| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | 🟡 ServiceEZ : image Liberty testée (base vide, 2 démarrages, thème CiteLibre affiché) ; commité sur `migration-v8` |
+| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | 🟡 ServiceEZ : testé avec la plateforme `demo` (connexions FO et BO Keycloak OK) ; chemin `/citelibre-serviceez` non commité |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ à faire |
 
 ## Points ouverts
@@ -45,6 +45,39 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-11 (nuit) : ServiceEZ v8 avec la plateforme `demo`
+
+Test avec la plateforme démo réduite (MariaDB, Keycloak, httpd, Mailpit, lancés depuis
+`demo/citelibre-platform` sans modifier ses fichiers) et un compose jetable dans `~/temp` qui reprend
+le `.env` de ServiceEZ de la démo. Tout a été supprimé ensuite (stacks `down -v`, images téléchargées,
+image ServiceEZ) ; état Docker identique à avant.
+
+- `packaging` (non commité) : le chemin de l'appli passe de `/serviceEZ` à `/citelibre-serviceez`, comme
+  httpd, la démo et `ops` (le `/serviceEZ` des fichiers v7 n'était qu'une valeur par défaut).
+- Résultat :
+  - démarrage et Liquibase OK sur base vide, derrière httpd ;
+  - **connexion BO** sur le realm `citelibre_backoffice` (`admin@citelibre.org`) : OK, l'admin est créé
+    au niveau 0 ;
+  - **connexion FO** sur le realm `citelibre_frontoffice` (`test@citelibre.org`) : OK ;
+  - les variables d'environnement de la démo v7 s'appliquent aux propriétés v8 (MicroProfile Config :
+    environnement > surcharges > fichiers), et `PORTAL_*` à la datasource Liberty.
+- À reporter dans `demo` et `ops` pour la v8 :
+  - variables renommées : `MYLUTECE_OAUTH2_DATACLIENT_AUTHDATA_DATASERVERURI` et
+    `ADMINAUTHENTICATIONOAUTH2_DATACLIENT_ADMINAUTHDATA_DATASERVERURI` (noms v7 : `..._AUTHDATACLIENT_...`) ;
+  - nouvelles variables : `PORTAL_SERVERNAME`, `PORTAL_DBNAME` (au lieu de `PORTAL_URL`),
+    `ADMINAUTHENTICATIONOAUTH2_CALLBACKHANDLER_SERVER/_CLIENT` et `ADMINAUTHENTICATIONOAUTH2_AUTHSERVERCONF/
+    _AUTHCLIENTCONF` = `adminauthenticationoauth2.server/.client` (BO sur le realm dédié),
+    `ADMINAUTHENTICATIONOAUTH2_DEFAULT_ADMIN_USERNAME`, attributs `ADMINAUTHENTICATIONOAUTH2_ATTRIBUTE...` ;
+  - les URL de déconnexion du `.env` contiennent `&amp;` (échappement XML des surcharges Spring v7) : en
+    propriété ou variable il faut `&`. La déconnexion BO aboutit mais Keycloak demande une confirmation ;
+  - la démo monte `citelibre-serviceez/sql/00-init.sql` et `02-auth-keycloak.sql`, qui n'existent pas (D6).
+- Restent à traiter :
+  - droits de l'admin ServiceEZ : seuls les 4 droits par défaut du plugin (liste à définir, comme
+    `default.admin.rights.list` de RendezVous v7) ;
+  - l'URL de déconnexion BO reçoit un second `?redirect_uri=` (à vérifier dans le plugin) ;
+  - la page de connexion mylutece (`page=mylutece&action=login`) affiche un formulaire base de données
+    au lieu de la connexion OAuth2.
 
 ### 2026-12-11 (soir) : CiteLibre thème global par défaut
 
@@ -205,6 +238,6 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Pousser le thème global (`develop_core8`), puis ServiceEZ avec la plateforme `demo` (Keycloak,
-   Solr, Mailpit) ; revoir la surcharge `step_view.html` ; signaler le bug de formstopdf.
+3. Commiter le chemin `/citelibre-serviceez` ; adapter `demo` (variables v8, branche `migration-v8`) ;
+   droits de l'admin ServiceEZ ; déconnexion BO ; revoir `step_view.html` ; signaler le bug de formstopdf.
 4. `module-workflow-forms-carto-unittree` (D2).

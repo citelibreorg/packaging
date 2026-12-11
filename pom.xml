@@ -367,7 +367,6 @@
                 <citelibre.packaging.base>citelibre-serviceez</citelibre.packaging.base>
                 <citelibre.image.base>packaging-serviceez</citelibre.image.base>
                 <citelibre.packaging.version>2.0.0-beta-01-SNAPSHOT</citelibre.packaging.version>
-                <citelibre.context.root>serviceEZ</citelibre.context.root>
             </properties>
             <dependencies>
                 <dependency>

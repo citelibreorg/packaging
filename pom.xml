@@ -377,7 +377,8 @@
                              module-workflow-formstopdf 2.0.2-beta-04 declare the changeset author
                              "workflow-formspdf" instead of the plugin name "workflow-formstopdf": on an empty
                              database they are not marked as run, and the second startup fails (Liquibase
-                             replays update_db_workflow-formspdf-2.0.1-2.0.2.sql: duplicate column). -->
+                             replays update_db_workflow-formspdf-2.0.1-2.0.2.sql: duplicate column).
+                             Reported as LUT-36018: restore when it is fixed and the PDF export is needed. -->
                         <exclusion>
                             <groupId>fr.paris.lutece.plugins</groupId>
                             <artifactId>module-workflow-formstopdf</artifactId>

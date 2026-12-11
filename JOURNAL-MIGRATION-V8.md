@@ -47,6 +47,17 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : bug de `module-workflow-formstopdf` signalé (LUT-36018)
+
+- Ticket [LUT-36018](https://dev.lutece.paris.fr/bugtracker/issues/36018) : au redémarrage après une
+  installation sur base vide, Liquibase rejoue le premier changeset de
+  `update_db_workflow-formspdf-2.0.1-2.0.2.sql` (signé `workflow-formspdf`, sans précondition) et le
+  démarrage échoue (colonne `is_replace_empty_response` en double). Suite de LUT-33341 (v8, PR #46) et
+  LUT-33342 (v7, PR #47), fermés : la v7 a corrigé le script équivalent, la v8 a protégé les nouveaux
+  changesets mais pas celui-ci. Correction proposée : une `precondition-sql-check` sur la colonne (sans
+  effet sur le checksum). Aucune PR ni branche en cours sur le dépôt au 11/12.
+- Le pom référence le ticket dans le commentaire de l'exclusion de formstopdf / htmltopdf.
+
 ### 2026-12-11 (nuit, fin) : fichiers de l'image datés au build
 
 - `packaging` (non commité), profil `docker` : propriété `citelibre.build.time` (date ISO du build, en UTC,
@@ -321,5 +332,5 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
+3. RendezVous (pom, config, `demo`). Suivre LUT-36018 (formstopdf) pour réintégrer le module.
 4. `module-workflow-forms-carto-unittree` (D2).

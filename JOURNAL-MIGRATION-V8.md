@@ -47,6 +47,18 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : droits de l'administrateur ServiceEZ
+
+- `packaging` (non commité) : la surcharge `adminauthenticationoauth2.properties` de ServiceEZ définit
+  l'administrateur créé à sa première connexion BO (`admin@citelibre.org`, niveau 0) avec les 49 droits
+  v8 du core et des plugins de ServiceEZ (relevés dans `core_admin_right` et les descripteurs des
+  plugins) et les rôles `all_site_manager`, `super_admin`, `theme_manager` ; les autres comptes n'ont
+  aucun droit. Correspondance des attributs Keycloak (`email`, `given_name`, `family_name`) dans le même
+  fichier.
+- Vérifié avec `./citelibre.sh start serviceez --lite` : après connexion, BO complet (menus Site,
+  Applications, Utilisateurs, Gestionnaires, Charte, Système ; 45 plugins ; formulaires et workflows),
+  49 droits et 3 rôles en base. Nettoyé (`reset`, images supprimées).
+
 ### 2026-12-11 (nuit, suite) : `demo` sur la branche `migration-v8`
 
 - `main` de `demo` : les quatre sujets v7 en attente depuis octobre sont commités (signés) et poussés :
@@ -262,6 +274,6 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Commiter `demo` / `migration-v8` ; droits de l'admin ServiceEZ ; déconnexion BO (plugin) ; revoir
+3. Déconnexion BO (plugin) ; revoir
    `step_view.html` ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

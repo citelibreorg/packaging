@@ -403,6 +403,28 @@
             <id>docker</id>
             <build>
                 <plugins>
+                    <!-- citelibre.build.time: ISO 8601 build time (maven.build.timestamp is formatted
+                         yyyy by the Lutece parent) -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <id>build-time</id>
+                                <phase>validate</phase>
+                                <goals>
+                                    <goal>timestamp-property</goal>
+                                </goals>
+                                <configuration>
+                                    <name>citelibre.build.time</name>
+                                    <pattern>yyyy-MM-dd'T'HH:mm:ss'Z'</pattern>
+                                    <timeZone>UTC</timeZone>
+                                    <locale>en</locale>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                     <plugin>
                         <groupId>com.google.cloud.tools</groupId>
                         <artifactId>jib-maven-plugin</artifactId>
@@ -440,11 +462,15 @@
                                     <port>8080</port>
                                 </ports>
                                 <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+                                <!-- Files dated at build time, not at the Jib default (1970-01-01): Liberty sends
+                                     the file date as Last-Modified, and with a constant date the browsers keep the
+                                     CSS and JS of the previous image. Cost: the layers change at every build. -->
+                                <filesModificationTime>${citelibre.build.time}</filesModificationTime>
                                 <labels>
                                     <org.opencontainers.image.url>${project.scm.url}</org.opencontainers.image.url>
                                     <org.opencontainers.image.documentation>${project.scm.url}</org.opencontainers.image.documentation>
                                     <org.opencontainers.image.description>${project.description}</org.opencontainers.image.description>
-                                    <org.opencontainers.image.created>${maven.build.timestamp}</org.opencontainers.image.created>
+                                    <org.opencontainers.image.created>${citelibre.build.time}</org.opencontainers.image.created>
                                     <org.opencontainers.image.authors>${project.artifactId}</org.opencontainers.image.authors>
                                     <org.opencontainers.image.vendor>${project.groupId}</org.opencontainers.image.vendor>
                                     <org.opencontainers.image.title>${image.name}</org.opencontainers.image.title>

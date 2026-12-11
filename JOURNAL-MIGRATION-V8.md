@@ -47,6 +47,15 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : fichiers de l'image datés au build
+
+- `packaging` (non commité), profil `docker` : propriété `citelibre.build.time` (date ISO du build, en UTC,
+  par `build-helper-maven-plugin` : le parent Lutece formate `maven.build.timestamp` en `yyyy`) utilisée
+  pour `filesModificationTime` de Jib et pour le label `org.opencontainers.image.created` (il valait
+  « 2026 »). Liberty envoie cette date en `Last-Modified` : les navigateurs voient que les CSS et JS ont
+  changé d'une image à l'autre. Contrepartie : les couches de l'image changent à chaque build.
+- Vérifié : fichiers de l'image et label datés de l'heure du build. Image supprimée ensuite.
+
 ### 2026-12-11 (nuit, fin) : formulaire lisible en mode sombre
 
 - `theme-citelibre` (`develop_core8`, non commité) : en mode sombre, `dark-theme.css` laissait
@@ -312,5 +321,5 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Dates des fichiers de l'image (cache navigateur, Jib) ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
+3. Signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

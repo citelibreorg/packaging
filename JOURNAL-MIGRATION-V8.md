@@ -47,6 +47,19 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : surcharge `step_view.html` de ServiceEZ supprimée
+
+- La surcharge v7 de `skin/plugins/forms/step_view.html` ne faisait qu'envelopper le formulaire dans une
+  grille Bootstrap (`container` / `row` / `col-12`), sur la base d'un template `plugin-forms` antérieur à la
+  v7. En v8, le template de `plugin-forms` est réécrit avec les macros FO du thème (`@cTpl`, `@cContainer`,
+  `@cForm`…), qui gèrent cette mise en page : la surcharge est supprimée (non commité). ServiceEZ n'a plus
+  de surcharge de template.
+- Vérifié avec la démo : formulaire « Test v8 » créé dans le BO (publication, étape initiale et finale,
+  question texte), puis ouvert côté FO : fil d'Ariane, titre d'étape, champ, mention des champs
+  obligatoires et bouton « Voir le récapitulatif » s'affichent avec le thème CiteLibre. Nettoyé.
+- Constat (thème) : en mode sombre, le panneau de l'étape reste gris clair avec un texte blanc, illisible.
+  Le mode clair est correct. À corriger dans les styles sombres de `theme-citelibre` (`develop_core8`).
+
 ### 2026-12-11 (nuit, fin) : déconnexion BO sans confirmation
 
 - `plugin-adminauthenticationoauth2` (fork, `migration-v8`, non commité) : `Oauth2AuthenticationJspBean`
@@ -285,6 +298,5 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Revoir
-   `step_view.html` ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
+3. Contraste du formulaire en mode sombre (thème) ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

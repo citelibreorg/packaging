@@ -8,12 +8,13 @@ récentes en haut.
 
 | Chantier | Dépôt / branche | État |
 |---|---|---|
-| Plan de migration | `packaging` / `migration-v8` | ✅ rédigé, poussé (`82d92b7`) |
+| Plan de migration et journal | `packaging` / `migration-v8` | ✅ rédigés, poussés (`2c88fdf`) |
 | `library-theme-citelibre` | `develop` | ✅ correctifs v7 poussés (`bf26315`) |
 | `library-theme-citelibre` | `migration-v8` | 🗑️ migrée (`64ff402`) puis **abandonnée en v8** ; branche inutilisée |
 | `theme-citelibre` | `develop_core8` | 🟡 parent 8.0.4 et clés `portal.theme.*` poussés (`94baebf`) ; mentions de Paris en attente (D7) ; non publié |
-| Publication des thèmes sur dev.lutece.paris.fr | équipe Lutece | ⛔ à demander : rebrancher Jenkins et site-release sur `citelibreorg` |
-| `plugin-adminauthenticationoauth2` (D1) | lutece-platform | ⏳ à faire, bloquant pour les 3 applis |
+| Publication du thème | `theme-citelibre` | ✅ branché sur le Nexus pour publier ses artefacts (11/12, info de Loris) ; dépôt Nexus à confirmer |
+| Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
+| `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ⏳ à faire (ServiceEZ en premier) |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ à faire |
@@ -21,10 +22,21 @@ récentes en haut.
 ## Points ouverts
 
 - **D1 à D4, D6, D7** : voir [MIGRATION-V8.md](MIGRATION-V8.md) §9.
-- **D7 (mentions de Paris dans le thème v8)** : à poser au point d'avancement du **vendredi 04/12/2026**
-  (rappel programmé à 14h). Rien n'est modifié d'ici là.
-- **Demande à l'équipe Lutece** : rebrancher Jenkins (SNAPSHOT) et site-release sur les dépôts
-  `citelibreorg`, et prévoir la publication des plugins qu'on migrera (D1, D2).
+- **D7 (mentions de Paris dans le thème v8)** : question prévue au point du vendredi 04/12/2026 ; la
+  décision n'est pas encore reportée ici. Rien n'est modifié dans le thème d'ici là.
+- **Nexus du thème** : dev.lutece.paris.fr ou un autre dépôt ? S'il s'agit d'un autre dépôt, le pom de
+  `packaging` devra le déclarer (en v7 comme en v8).
+- **Demande à l'équipe Lutece** : publication des plugins qu'on migre dans `lutece-platform` (D1, D2).
+  Le thème n'en dépend plus.
+- **Configuration CiteLibre de l'authentification BO en v8** (à faire dans `packaging`) : la surcharge
+  Spring `adminauthenticationoauth2_context.xml` disparaît. Il faudra régler par propriétés (ou
+  variables d'environnement) :
+  - `adminauthenticationoauth2.callbackHandler.server` / `.client` = `adminauthenticationoauth2.server` /
+    `adminauthenticationoauth2.client` (par défaut, le plugin utilise ceux du FO, comme en v7) ;
+  - `adminauthenticationoauth2.server.*` et `adminauthenticationoauth2.client.*` (endpoints, client id
+    et secret, aujourd'hui dans les variables `ADMINAUTHENTICATIONOAUTH2_*`) ;
+  - `adminauthenticationoauth2.dataclient.adminAuthData.dataServerUri`. La surcharge v7 mettait ce
+    data client en « default » : ce n'est plus le cas, l'URL de connexion BO le nomme explicitement.
 - **Non testé sur un site qui tourne** :
   - les correctifs v7 de `library-theme-citelibre` (libellés de la page « Propriétés du site » du BO) ;
   - le thème v8 de `develop_core8`.
@@ -33,6 +45,45 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-11 : correctifs de revue de `plugin-adminauthenticationoauth2`, thème publiable
+
+- **Thème** : `theme-citelibre` est branché sur le Nexus pour publier ses artefacts (information de
+  Loris). Le prérequis « rebrancher Jenkins et site-release » ne vaut plus pour le thème ; il reste pour
+  les plugins migrés dans `lutece-platform`.
+- **`plugin-adminauthenticationoauth2`**, commité sur `migration-v8` (`b69f78b`, signé) :
+  - F1 : `adminAuthData` n'est plus le data client par défaut. Sinon, il traiterait aussi les
+    callbacks FO qui ne nomment pas de data client, et pourrait créer des utilisateurs BO ;
+  - F2 : `AdminOauth2Authentication` utilise son propre data client (bean
+    `adminauthenticationoauth2.authDataClient`), au lieu de chercher par nom `"authData"`, qui est
+    celui de mylutece-oauth2 (NPE ou ClassCastException, défaut hérité de la v7) ;
+  - F3 : le callback handler retrouve les défauts v7, `oauth2.server` / `oauth2.client` ; les sites qui
+    ont un serveur BO dédié (CiteLibre) le choisissent par propriété ;
+  - F4 : erreur dans les logs quand le serveur ou le client BO est utilisé sans endpoint ou sans
+    client id.
+  - Vérifications : 78/78 contrôles lutecepowers, build OK. Pas de connexion BO réelle testée.
+
+### 2026-12-02 (suite) : `plugin-adminauthenticationoauth2`
+
+- Dépôt cloné dans `~/projets/citelibre/lutece-auth-plugin-adminauthenticationoauth2` : `origin` = fork
+  `lobtx`, `upstream` = dépôt officiel `lutece-platform`. Fork et officiel identiques (`bf04bed`). Les
+  correctifs LUT-29228 et LUT-29257 (PR 1 et 3, fusionnées en janvier 2025) sont déjà dans `develop`.
+- Dépendance `plugin-oauth2` disponible en v8 (3.0.x), rien de bloquant.
+- Migration sur la branche locale `migration-v8` (depuis `develop`, v7 1.0.1-SNAPSHOT) :
+  - pom : parent 8.0.4, version 2.0.0-SNAPSHOT, `lutece-core [8.0.0,)`, `plugin-oauth2 [3.0.0,)` ;
+  - `AdminOauth2Authentication` remplace l'authentification BO par défaut du core (`@Alternative` +
+    `@LutecePriority`, modèle `adminauthenticationwsso`) ;
+  - beans Spring → producers CDI : `CallbackHandler` `adminOauth2Handler`, data clients `adminAuthData`
+    et `adminAuthDataJson`, et (ajout) serveur et client OAuth2 propres au BO
+    (`adminauthenticationoauth2.server` / `.client`, configurés par propriétés) : ils remplacent
+    l'override `adminauthenticationoauth2_context.xml` de CiteLibre ;
+  - filtre BO conservé dans `plugin.xml`, `@WebListener` conservé, JSP de déconnexion en EL.
+- Vérifications : 78/78 contrôles lutecepowers, build OK, compile aussi avec core 8.0.2 et
+  `plugin-oauth2` 3.0.1, revue de conformité v8 sans échec. Aucun test dans le plugin. Pas de
+  connexion BO réelle testée.
+- Avertissements de la revue (à trancher) : `adminAuthData.default=true` (risque qu'une connexion FO
+  crée un utilisateur BO), recherche du data client `"authData"` (NPE ou ClassCastException, hérité de
+  v7), serveur et client par défaut du handler différents de la v7, endpoints vides sans trace.
 
 ### 2026-12-02
 
@@ -80,7 +131,9 @@ récentes en haut.
 
 ## Prochaines étapes
 
-1. Demander à l'équipe Lutece le raccordement Jenkins / site-release (prérequis de toute publication).
-2. Poser D7 au point du vendredi 04/12/2026.
-3. Migrer `plugin-adminauthenticationoauth2` en v8 (D1).
-4. Pom `packaging` v8 et runtime Liberty, ServiceEZ en premier.
+1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
+   publication.
+2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
+3. Pom `packaging` v8 et runtime Liberty, ServiceEZ en premier, avec la configuration de
+   l'authentification BO par propriétés.
+4. `module-workflow-forms-carto-unittree` (D2).

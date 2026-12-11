@@ -16,7 +16,7 @@ récentes en haut.
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
-| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ⏳ à faire (ServiceEZ en premier) |
+| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | 🟡 ServiceEZ : image Liberty testée (base vide, 2 démarrages, thème CiteLibre affiché) ; commité sur `migration-v8` |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ à faire |
 
 ## Points ouverts
@@ -45,6 +45,66 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-11 (fin) : premier démarrage de ServiceEZ en v8
+
+Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` avec un MariaDB 10.11 jetable
+(données en tmpfs), sur un réseau Docker dédié ; tout a été supprimé ensuite (conteneurs, réseau, images).
+
+- Résultat :
+  - Liberty démarre en 8 s, l'application en 10 s ; `/health` répond `UP` (application et base) ;
+  - Liquibase crée le schéma sur la base vide (184 tables, 605 lignes) et le deuxième démarrage passe ;
+  - la page d'accueil s'affiche avec le thème CiteLibre v8 ; le FO et le BO redirigent vers les callbacks
+    OAuth2 attendus (`authData` ; `adminAuthData` + `adminOauth2Handler`). Keycloak non testé.
+- Corrections faites pendant le test :
+  - Jib remplaçait le lien `/config` de l'image Open Liberty par un dossier (le script de démarrage ne
+    trouvait plus `configDropins`) : la configuration et l'application vont dans le chemin réel
+    `/opt/ol/wlp/usr/servers/defaultServer` ;
+  - `config.properties` de ServiceEZ rebasé sur celui du core 8.0.2-beta-05 : le fichier v7 remplaçait
+    celui du core et les clés v8 `lutece.defaultFileServiceProvider.*` manquaient (échec CDI au déploiement) ;
+  - `module-workflow-formstopdf` et `plugin-htmltopdf` exclus de `forms-starter` : les scripts d'upgrade
+    de formstopdf 2.0.2-beta-04 portent l'auteur `workflow-formspdf` au lieu de `workflow-formstopdf`, ne
+    sont pas marqués à la première installation, et le deuxième démarrage échoue (colonne en double).
+    **Bug à signaler en amont** ;
+  - ServiceEZ n'a pas de serveur OAuth2 BO dédié : `adminauthenticationoauth2.authServerConf/authClientConf`
+    = `oauth2.server/oauth2.client` (le BO utilise ceux du FO, comme le handler).
+- Restent à traiter :
+  - **le thème global** : le core initialise `theme.globalThemeCode` à `lutece` et le SQL du thème ne le
+    change pas ; pour le test, la valeur a été changée à la main en base. À corriger dans le SQL de
+    `theme-citelibre` (`develop_core8`) ou dans les données des applis ;
+  - l'index Lucene de forms est dans un chemin relatif propre à la JVM (`forms.internalIndexer.lucene.indexPath`) :
+    à mettre sur un volume ;
+  - le conteneur tourne en root ; la surcharge `step_view.html` (v7) ; l'avertissement de licence du build
+    (fichiers non nommés) ; le cache Jib a grossi d'environ 500 Mo (couches de l'image Open Liberty).
+
+### 2026-12-11 (suite) : pom v8 de `packaging` avec ServiceEZ
+
+- Pom réécrit pour la v8 (non commité) :
+  - parent `lutece-site-pom` 8.0.4, version `3.0.0-SNAPSHOT`, dépôt release seul ;
+  - import du BOM `8.0.0-beta-04` (propriété `lutece.bom.version`), starters en `8.0.0-beta-04`
+    (propriété `lutece.starters.version`, le BOM beta-04 ne les gère pas) ;
+  - socle commun sans version (mylutece, oauth2, mylutece-oauth2, rest, leaflet, matomo, solr,
+    elastic, elasticdata, kibana, health, xmltransformer) ; hors BOM : `site-theme-citelibre` et
+    `plugin-adminauthenticationoauth2` 2.0.0-SNAPSHOT, construits en local ;
+  - pas de captcha (D3) ; le pilote MariaDB vient de `lutece-core` ;
+  - profil `serviceez` = `forms-starter` seul ; profils `rendezvous` et `participez` retirés (TODO, ils
+    restent sur `main`) ; image `packaging-serviceez:2.0.0-beta-01-SNAPSHOT`.
+- Runtime : Tomcat remplacé par Open Liberty (`runtime/liberty/server.xml`, commun aux applis, datasource
+  JNDI `jdbc/portal` vers MariaDB, mêmes valeurs par défaut que les images v7 : hôte `db`, base
+  `lutece`) ; image Jib sur `icr.io/appcafe/open-liberty:full-java21-openj9-ubi-minimal`, webapp déployée
+  en application dépliée `/config/apps/serviceEZ.war`, conteneur lancé en root (fichiers Jib en root).
+- ServiceEZ :
+  - `db.properties` sur `ManagedConnectionService` ; configuration Tomcat supprimée ;
+  - surcharges Spring `oauth2_context.xml` et `mylutece-oauth2_context.xml` converties en propriétés
+    (mêmes valeurs) ; `workflow-notifygru_context.xml` (inutilisé) supprimé ;
+  - `oauth2.callbackHandler.server=oauth2.server` : le défaut v8 est `oauth2.oIDCServer` ;
+  - Liquibase activé au démarrage, versions beta et SNAPSHOT acceptées (à remettre à `false` à
+    l'alignement) ;
+  - `plugins.dat` : 46 plugins installés (en v8, un plugin absent n'est pas installé), sauf htmltopdf.
+- Vérifications : build `-Passembly,serviceez` OK, contrôle de licence OK ; seuls le thème et le plugin
+  d'authentification BO sont en SNAPSHOT, 48 artefacts en beta. Image et démarrage non testés.
+- À revoir : la surcharge de template `skin/plugins/forms/step_view.html` (v7) ; les `_context.xml`
+  livrés par `plugin-oauth2` et `library-lucene` v8 sont ignorés par le core.
 
 ### 2026-12-11 : correctifs de revue de `plugin-adminauthenticationoauth2`, thème publiable
 
@@ -134,6 +194,6 @@ récentes en haut.
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Pom `packaging` v8 et runtime Liberty, ServiceEZ en premier, avec la configuration de
-   l'authentification BO par propriétés.
+3. Thème global CiteLibre par défaut (SQL du thème), puis ServiceEZ avec la plateforme `demo` (Keycloak,
+   Solr, Mailpit) ; revoir la surcharge `step_view.html` ; signaler le bug de formstopdf.
 4. `module-workflow-forms-carto-unittree` (D2).

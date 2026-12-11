@@ -30,10 +30,16 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>fr.paris.lutece.tools</groupId>
+        <artifactId>lutece-site-pom</artifactId>
+        <version>8.0.4</version>
+    </parent>
+
     <groupId>org.citelibre</groupId>
     <artifactId>citelibre-parent</artifactId>
     <name>CiteLibre :: Parent</name>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>3.0.0-SNAPSHOT</version>
     <packaging>lutece-site</packaging>
     <description>CiteLibre is a packaged services suite made by assembling @lutece-platform and @lutece-secteur-public software bricks</description>
 
@@ -47,7 +53,7 @@
     <licenses>
         <license>
             <name>BSD 2-Clause License</name>
-            <url>https://github.com/citelibre/packaging/blob/main/LICENSE</url>
+            <url>https://github.com/citelibreorg/packaging/blob/main/LICENSE</url>
         </license>
     </licenses>
 
@@ -55,9 +61,12 @@
         <connection>scm:git:https://github.com/citelibreorg/packaging.git</connection>
         <developerConnection>scm:git:https://github.com/citelibreorg/packaging.git</developerConnection>
         <tag>HEAD</tag>
-        <url>https://github.com/citelibre/packaging.git</url>
+        <url>https://github.com/citelibreorg/packaging.git</url>
     </scm>
 
+    <!-- Lutece 8 (branch migration-v8): see MIGRATION-V8.md. Release repository only: the
+         versions come from the lutece-bom import below, and the CiteLibre artifacts that are
+         not published yet (theme, admin OAuth2 plugin) are built locally (mvn install). -->
     <repositories>
         <repository>
             <releases>
@@ -70,327 +79,153 @@
             <name>luteceRepository</name>
             <url>https://dev.lutece.paris.fr/maven_repository</url>
         </repository>
-        <repository>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-            <id>luteceSnapshot</id>
-            <name>luteceSnapshot</name>
-            <url>https://dev.lutece.paris.fr/snapshot_repository</url>
-        </repository>
     </repositories>
-    <pluginRepositories>
-        <pluginRepository>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <id>lutece</id>
-            <name>luteceRepository</name>
-            <url>https://dev.lutece.paris.fr/maven_repository</url>
-        </pluginRepository>
-    </pluginRepositories>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
-
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.build.outputTimestamp>2025-06-04T19:53:57Z</project.build.outputTimestamp>
 
-        <!-- runtime -->
-        <apache.tomcat.version>9.0.107</apache.tomcat.version>
+        <!-- Lutece platform: the only version to change when aligning on the final release -->
+        <lutece.bom.version>8.0.0-beta-04</lutece.bom.version>
+        <!-- the beta-04 BOM does not manage the starters versions yet -->
+        <lutece.starters.version>8.0.0-beta-04</lutece.starters.version>
 
-        <!-- Image related configuration -->
-        <image.base>eclipse-temurin:21.0.7_6-jre-noble</image.base>
+        <!-- CiteLibre artifacts and versions outside the BOM -->
+        <citelibre.theme.version>2.0.0-SNAPSHOT</citelibre.theme.version>
+        <plugin.adminauthenticationoauth2.version>2.0.0-SNAPSHOT</plugin.adminauthenticationoauth2.version>
+
+        <!-- Image: Open Liberty (Jakarta EE 10), the runtime documented for the Lutece 8 starters -->
+        <image.base>icr.io/appcafe/open-liberty:full-java21-openj9-ubi-minimal</image.base>
         <image.workdir>/opt/applications</image.workdir>
+        <liberty.server.dir>/opt/ol/wlp/usr/servers/defaultServer</liberty.server.dir>
         <image.version>${citelibre.packaging.version}</image.version>
         <image.name>citelibre/${citelibre.image.base}:${image.version}</image.name>
-
-        <!-- tools -->
-        <build.config.version>2.0.0</build.config.version>
-        <maven.lutece.plugin.version>6.0.3</maven.lutece.plugin.version>
-
-        <!-- 3rd parties -->
-        <ical4j.version>3.1.3</ical4j.version>
-        <jjwt.version>0.13.0</jjwt.version>
-
-        <!-- theme -->
-        <citelibre.theme.version>[1.1.2]</citelibre.theme.version>
-
-        <!-- core -->
-		<commons.beanutils.version>[1.9.4]</commons.beanutils.version>
-        <library.archive.version>1.0.0</library.archive.version>
-        <library.crmclient.version>2.0.4</library.crmclient.version>
-        <library.elastic.version>1.1.2</library.elastic.version>
-        <library.freemarker.version>1.3.5</library.freemarker.version>
-        <library.grubusiness.version>[1.1.20]</library.grubusiness.version>
-        <library.httpaccess.version>[3.0.4-beta-02]</library.httpaccess.version>
-        <library.identitystore.version>2.0.6</library.identitystore.version>
-        <library.image.version>1.0.4</library.image.version>
-	<library.jmx.api.version>[1.0.0]</library.jmx.api.version>
-        <library.jwt.version>[2.0.2]</library.jwt.version>
-        <library.lucene.version>[5.0.3]</library.lucene.version>
-        <library.notifygru.version>[1.3.0]</library.notifygru.version>
-        <library.rbac.api.version>[1.0.0]</library.rbac.api.version>
-        <library.signrequest.version>[3.0.1]</library.signrequest.version>
-        <library.sql.utils.version>[1.0.1]</library.sql.utils.version>
-        <library.user.api.version>1.0.1</library.user.api.version>
-        <library.utils.version>[1.0.0]</library.utils.version>
-        <library.workflow.core.version>[3.0.6]</library.workflow.core.version>
-	<library.workgroup.api.version>[1.0.0]</library.workgroup.api.version>
-        <lutece.core.version>[7.1.7-beta-01]</lutece.core.version>
-
-        <!-- plugins -->
-        <plugin.accesscontrol.version>1.0.5</plugin.accesscontrol.version>
-        <plugin.address.version>[1.1.0]</plugin.address.version>
-        <plugin.appointment.version>3.0.8</plugin.appointment.version>
-        <plugin.archive.version>[1.0.5]</plugin.archive.version>
-        <plugin.asynchronousupload.version>[1.1.13]</plugin.asynchronousupload.version>
-        <plugin.automaticroleprovider.version>1.0.1</plugin.automaticroleprovider.version>
-        <plugin.captcha.version>2.2.0</plugin.captcha.version>
-	<plugin.carto.version>1.0.1</plugin.carto.version>
-        <plugin.contact.version>5.1.2</plugin.contact.version>
-        <plugin.crmclient.version>2.1.3</plugin.crmclient.version>
-        <plugin.elasticdata.version>2.1.1</plugin.elasticdata.version>
-        <plugin.filegenerator.version>[2.1.6]</plugin.filegenerator.version>
-        <plugin.forms.version>[3.1.4-beta-02]</plugin.forms.version>
-	<plugin.genericattributes.version>[2.4.8]</plugin.genericattributes.version>
-        <plugin.html.version>5.0.0</plugin.html.version>
-        <plugin.htmlpage.version>[5.1.5]</plugin.htmlpage.version>
-        <plugin.htmltopdf.version>[1.0.0]</plugin.htmltopdf.version>
-        <plugin.kibana.version>2.1.0</plugin.kibana.version>
-        <plugin.leaflet.version>1.0.4</plugin.leaflet.version>
-        <plugin.limitconnectedusers.version>1.1.2</plugin.limitconnectedusers.version>
-        <plugin.matomo.version>1.0.0</plugin.matomo.version>
-        <plugin.mermaidjs.version>1.0.1</plugin.mermaidjs.version>
-        <plugin.modulenotifygrumappingmanager.version>[2.0.3]</plugin.modulenotifygrumappingmanager.version>
-        <plugin.mydashboard.version>1.3.0</plugin.mydashboard.version>
-        <plugin.mylutece.version>4.0.5</plugin.mylutece.version>
-        <plugin.myluteceaccessrules.version>1.0.3</plugin.myluteceaccessrules.version>
-        <plugin.oauth2.version>1.1.2</plugin.oauth2.version>
-        <plugin.adminauthenticationoauth2.version>1.0.0-SNAPSHOT</plugin.adminauthenticationoauth2.version>
-        <plugin.profiles.version>4.0.2-beta-01</plugin.profiles.version>
-        <plugin.referencelist.version>[1.1.5-beta-01]</plugin.referencelist.version>
-        <plugin.regularexpression.version>4.0.3</plugin.regularexpression.version>
-        <plugin.rest.version>3.2.0</plugin.rest.version>
-        <plugin.seo.version>3.3.1</plugin.seo.version>
-        <plugin.sitelabels.version>[2.0.2-beta-01]</plugin.sitelabels.version>
-        <plugin.solr.version>4.0.5</plugin.solr.version>
-        <plugin.systeminfo.version>[3.1.6-beta-02]</plugin.systeminfo.version>
-        <plugin.swaggerui.version>1.0.2</plugin.swaggerui.version>
-        <plugin.userassignment.version>[1.0.3]</plugin.userassignment.version>
-	<plugin.termofservice.version>1.0.6</plugin.termofservice.version>
-        <plugin.unittree.version>[3.1.6-beta-01]</plugin.unittree.version>
-        <plugin.verifybackurl.version>1.0.4</plugin.verifybackurl.version>
-        <plugin.workflow.version>[6.0.9-beta-01]</plugin.workflow.version>
-
-        <!-- modules -->
-        <module.accesscontrol.forms.version>1.0.0</module.accesscontrol.forms.version>
-        <module.address.autocomplete.version>[1.1.4]</module.address.autocomplete.version>
-        <module.appointment.alert.version>3.0.0</module.appointment.alert.version>
-        <module.appointment.desk.version>1.0.3</module.appointment.desk.version>
-        <module.appointment.filling.version>3.0.0</module.appointment.filling.version>
-        <module.appointment.leaflet.version>3.0.1</module.appointment.leaflet.version>
-        <module.appointment.management.version>1.0.4</module.appointment.management.version>
-        <module.appointment.mydashboard.version>3.0.1</module.appointment.mydashboard.version>
-        <module.appointment.solr.version>3.0.2</module.appointment.solr.version>
-        <module.appointment.solrsearchapp.version>3.0.4</module.appointment.solrsearchapp.version>
-        <module.appointmentgru.version>2.0.6</module.appointmentgru.version>
-        <module.captcha.jcaptcha.version>2.2.1</module.captcha.jcaptcha.version>
-	<module.cartography.solr.version>1.0.1</module.cartography.solr.version>
-        <module.elasticdata.appointment.version>3.0.2</module.elasticdata.appointment.version>
-        <module.elasticdata.forms.version>1.0.8</module.elasticdata.forms.version>
-        <module.forms.breadcrumbaccordion.version>1.0.6</module.forms.breadcrumbaccordion.version>
-        <module.forms.cartography.version>1.0.1</module.forms.cartography.version>
-	<module.forms.documentproducer.version>1.0.3</module.forms.documentproducer.version>
-        <module.forms.multiviewmapleaflet.version>1.0.1</module.forms.multiviewmapleaflet.version>
-        <module.forms.solr.version>1.0.3</module.forms.solr.version>
-        <module.forms.template.version>1.0.3</module.forms.template.version>
-	<module.forms.unittree.version>[2.1.2-beta-01]</module.forms.unittree.version>
-	<module.forms.userassignment.version>[2.0.1]</module.forms.userassignment.version>
-        <module.genericattributes.address.version>[2.0.3]</module.genericattributes.address.version>
-	<module.genericattributes.cartography.version>1.0.1</module.genericattributes.cartography.version>
-        <module.genericattributes.googlemaps.version>2.0.1</module.genericattributes.googlemaps.version>
-        <module.genericattributes.openstreetmap.version>[1.0.4]</module.genericattributes.openstreetmap.version>
-        <module.mylutece.cacheuserattribute.version>1.0.1</module.mylutece.cacheuserattribute.version>
-        <module.mylutece.oauth2.version>2.1.2</module.mylutece.oauth2.version>
-        <module.notifygru.appointment.version>3.0.2</module.notifygru.appointment.version>
-        <module.notifygru.forms.version>[1.2.1]</module.notifygru.forms.version>
-        <module.unittree.notification>[1.0.2]</module.unittree.notification>
-        <module.workflow.alertforms.version>2.1.3</module.workflow.alertforms.version>
-        <module.workflow.appointment.version>3.0.3</module.workflow.appointment.version>
-	<module.workflow.forms.version>[2.3.5-beta-02]</module.workflow.forms.version>
-        <module.workflow.forms.automatic.assignment.version>[2.1.2-beta-01]</module.workflow.forms.automatic.assignment.version>
-        <module.workflow.forms.carto.unittree.version>1.0.0</module.workflow.forms.carto.unittree.version>
-        <module.workflow.formstopdf>[1.1.1-beta-01]</module.workflow.formstopdf>
-        <module.workflow.notifygru.version>[2.1.11-beta-01]</module.workflow.notifygru.version>
-        <module.workflow.notifygru.alert.version>[2.3.0-SNAPSHOT]</module.workflow.notifygru.alert.version>
-        <module.workflow.unittree.version>[2.1.2]</module.workflow.unittree.version>
-        <module.workflow.unittree.userassignment.version>[1.0.1]</module.workflow.unittree.userassignment.version>
-        <module.workflow.upload.version>[1.1.6-beta-01]</module.workflow.upload.version>
-        <module.workflow.userassignment.version>[2.1.3]</module.workflow.userassignment.version>
+        <!-- web context of the application (and name of its folder in /config/apps) -->
+        <citelibre.context.root>${citelibre.packaging.base}</citelibre.context.root>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- versions outside the BOM, or overridden: BEFORE the import so that they win -->
+            <dependency>
+                <groupId>fr.paris.lutece.starters</groupId>
+                <artifactId>forms-starter</artifactId>
+                <version>${lutece.starters.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.paris.lutece.starters</groupId>
+                <artifactId>appointment-starter</artifactId>
+                <version>${lutece.starters.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>fr.paris.lutece.themes</groupId>
+                <artifactId>site-theme-citelibre</artifactId>
+                <version>${citelibre.theme.version}</version>
+                <type>lutece-site</type>
+            </dependency>
+            <dependency>
+                <groupId>fr.paris.lutece.plugins</groupId>
+                <artifactId>plugin-adminauthenticationoauth2</artifactId>
+                <version>${plugin.adminauthenticationoauth2.version}</version>
+                <type>lutece-plugin</type>
+            </dependency>
+            <!-- Lutece BOM -->
+            <dependency>
+                <groupId>fr.paris.lutece.starters</groupId>
+                <artifactId>lutece-bom</artifactId>
+                <version>${lutece.bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- common base of the three applications (versions from the BOM) -->
     <dependencies>
-        <!-- tools -->
-        <dependency>
-            <groupId>fr.paris.lutece.tools</groupId>
-            <artifactId>build-config</artifactId>
-            <version>${build.config.version}</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <!-- 3rd parties-->
-        <dependency>
-            <groupId>javax.xml.bind</groupId>
-            <artifactId>jaxb-api</artifactId>
-            <version>2.3.1</version>
-        </dependency>
-        <!-- dependency>
-            <groupId>xml-apis</groupId>
-            <artifactId>xml-apis</artifactId>
-            <version>1.4.01</version>
-        </dependency -->
-
-        <!-- theme -->
         <dependency>
             <groupId>fr.paris.lutece.themes</groupId>
             <artifactId>site-theme-citelibre</artifactId>
-            <version>${citelibre.theme.version}</version>
             <type>lutece-site</type>
-        </dependency>
-
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>library-elastic</artifactId>
-            <version>${library.elastic.version}</version>
-            <type>jar</type>
-        </dependency>
-		<dependency>
-			<groupId>commons-beanutils</groupId>
-			<artifactId>commons-beanutils</artifactId>
-			<version>${commons.beanutils.version}</version>
-		</dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>library-freemarker</artifactId>
-            <version>${library.freemarker.version}</version>
-            <type>jar</type>
-        </dependency>
-
-        <!-- plugins -->
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-rest</artifactId>
-            <version>${plugin.rest.version}</version>
-            <type>lutece-plugin</type>
-            <exclusions>
-            	<exclusion>
-            		<groupId>org.springframework</groupId>
-            		<artifactId>spring-web</artifactId>
-            	</exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-leaflet</artifactId>
-            <version>${plugin.leaflet.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-captcha</artifactId>
-            <version>${plugin.captcha.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-matomo</artifactId>
-            <version>${plugin.matomo.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-kibana</artifactId>
-            <version>${plugin.kibana.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-elasticdata</artifactId>
-            <version>${plugin.elasticdata.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-solr</artifactId>
-            <version>${plugin.solr.version}</version>
-            <type>lutece-plugin</type>
         </dependency>
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>plugin-mylutece</artifactId>
-            <version>${plugin.mylutece.version}</version>
             <type>lutece-plugin</type>
         </dependency>
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>plugin-oauth2</artifactId>
-            <version>${plugin.oauth2.version}</version>
             <type>lutece-plugin</type>
-        </dependency>
-		<dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>plugin-adminauthenticationoauth2</artifactId>
-            <version>${plugin.adminauthenticationoauth2.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>module-captcha-jcaptcha</artifactId>
-            <version>${module.captcha.jcaptcha.version}</version>
-            <type>lutece-plugin</type>
-        </dependency>
-        <dependency>
-            <groupId>fr.paris.lutece.plugins</groupId>
-            <artifactId>module-workflow-notifygru-alert</artifactId>
-            <version>${module.workflow.notifygru.alert.version}</version>
-            <type>lutece-plugin</type>
-            <exclusions>
-               <!-- avoid to pull spring 3 dependency -->
-               <exclusion>
-               		<groupId>fr.paris.lutece</groupId>
-					<artifactId>lutece-core</artifactId>
-               </exclusion>
-                <exclusion>
-               		<groupId>fr.paris.lutece.plugins</groupId>
-					<artifactId>library-notifygru</artifactId>
-               </exclusion>
-                <exclusion>
-               		<groupId>fr.paris.lutece.plugins</groupId>
-					<artifactId>library-httpaccess</artifactId>
-               </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>module-mylutece-oauth2</artifactId>
-            <version>${module.mylutece.oauth2.version}</version>
             <type>lutece-plugin</type>
         </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-adminauthenticationoauth2</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-rest</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-leaflet</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-matomo</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-solr</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>library-elastic</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-elasticdata</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-kibana</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <!-- provides the core_style* tables, absent from core v8, into which the SQL of some
+             plugins (plugin-mylutece) inserts: without it the Liquibase install on an empty
+             database aborts -->
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-xmltransformer</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <!-- health checks of the container (mpHealth) -->
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>plugin-health</artifactId>
+            <type>lutece-plugin</type>
+        </dependency>
+        <!-- the JDBC driver of the Liberty datasource jdbc/portal (mariadb-java-client) comes
+             with lutece-core (see runtime/liberty/server.xml) -->
+        <!-- Captcha (D3): module-captcha-jcaptcha has no v8 version, captchetat needs State credentials.
+             No captcha for now. -->
     </dependencies>
 
     <build>
         <plugins>
             <plugin>
-                <groupId>fr.paris.lutece.tools</groupId>
-                <artifactId>lutece-maven-plugin</artifactId>
-                <version>${maven.lutece.plugin.version}</version>
-                <extensions>true</extensions>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>enforce-maven</id>
@@ -402,61 +237,13 @@
                                 <requireMavenVersion>
                                     <version>3.6</version>
                                 </requireMavenVersion>
-								<requireJavaVersion>
+                                <requireJavaVersion>
                                     <version>21</version>
                                 </requireJavaVersion>
                             </rules>
                         </configuration>
                     </execution>
                 </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-clean-plugin</artifactId>
-                <version>3.4.0</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-install-plugin</artifactId>
-                <version>3.1.3</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <version>3.3.1</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-                <configuration>
-                    <release>${maven.compiler.release}</release>
-                    <encoding>UTF-8</encoding>
-                    <parameters>true</parameters>
-                    <proc>full</proc>
-                    <compilerArgs>
-                        <compilerArg>-Xlint:unchecked</compilerArg>
-                    </compilerArgs>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-release-plugin</artifactId>
-                <version>3.1.1</version>
-                <configuration>
-                    <autoVersionSubmodules>true</autoVersionSubmodules>
-                    <releaseProfiles>release</releaseProfiles>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>net.nicoulaj.maven.plugins</groupId>
-                <artifactId>checksum-maven-plugin</artifactId>
-                <version>1.11</version>
             </plugin>
             <plugin>
                 <groupId>com.mycila</groupId>
@@ -525,80 +312,18 @@
                     </licenseSets>
                 </configuration>
             </plugin>
-            <plugin><!--  mvn ossindex:audit -->
-                <groupId>org.sonatype.ossindex.maven</groupId>
-                <artifactId>ossindex-maven-plugin</artifactId>
-                <version>3.2.0</version>
-                <executions>
-                    <execution>
-                        <id>audit-dependencies</id>
-                        <phase />
-                        <goals>
-                            <goal>audit</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <scope>compile,runtime</scope>
-                    <!-- // exclude false positive -->
-                    <!-- <excludeVulnerabilityIds>CVE-xxx/excludeVulnerabilityIds>-->
-                </configuration>
-            </plugin>
         </plugins>
     </build>
 
     <profiles>
+        <!-- Assembly of the exploded webapp: target/${citelibre.packaging.base} -->
         <profile>
             <id>assembly</id>
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-dependency-plugin</artifactId>
-                        <version>3.7.0</version>
-                        <executions>
-                            <execution>
-                                <id>unpack-tomcat</id>
-                                <phase>generate-resources</phase>
-                                <goals>
-                                    <goal>unpack</goal>
-                                </goals>
-                                <configuration>
-                                    <artifactItems>
-                                        <artifactItem>
-                                            <groupId>org.apache.tomcat</groupId>
-                                            <artifactId>tomcat</artifactId>
-                                            <version>${apache.tomcat.version}</version>
-                                            <type>tar.gz</type>
-                                            <outputDirectory>target/tomcat</outputDirectory>
-                                        </artifactItem>
-                                    </artifactItems>
-                                </configuration>
-                            </execution>
-                            <execution>
-                                <id>copy</id>
-                                <phase>generate-resources</phase>
-                                <goals>
-                                    <goal>copy</goal>
-                                </goals>
-                                <configuration>
-                                    <artifactItems>
-                                        <artifactItem>
-                                            <groupId>org.postgresql</groupId>
-                                            <artifactId>postgresql</artifactId>
-                                            <version>9.4.1212.jre7</version>
-                                            <type>jar</type>
-                                            <outputDirectory>target/tomcat/apache-tomcat-${apache.tomcat.version}/lib</outputDirectory>
-                                        </artifactItem>
-                                    </artifactItems>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
                         <groupId>fr.paris.lutece.tools</groupId>
                         <artifactId>lutece-maven-plugin</artifactId>
-                        <version>${maven.lutece.plugin.version}</version>
                         <executions>
                             <execution>
                                 <phase>package</phase>
@@ -606,7 +331,6 @@
                                     <goal>site-assembly</goal>
                                 </goals>
                                 <configuration>
-                                    <!--<finalName>${citelibre.packaging.base}</finalName>-->
                                     <defaultConfDirectory>${citelibre.packaging.base}/webapp</defaultConfDirectory>
                                     <explodedDirectory>target/${citelibre.packaging.base}</explodedDirectory>
                                 </configuration>
@@ -614,35 +338,15 @@
                         </executions>
                     </plugin>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-assembly-plugin</artifactId>
-                        <version>3.7.1</version>
-                        <executions>
-                            <execution>
-                                <id>tomcat</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>single</goal>
-                                </goals>
-                                <configuration>
-                                    <descriptors>
-                                        <descriptor>${citelibre.packaging.base}/runtime/descriptors/tomcat.xml</descriptor>
-                                    </descriptors>
-                                    <appendAssemblyId>false</appendAssemblyId>
-                                    <tarLongFileMode>gnu</tarLongFileMode>
-                                    <finalName>assembly</finalName>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
                         <artifactId>maven-antrun-plugin</artifactId>
-                        <version>3.1.0</version>
                         <executions>
                             <execution>
+                                <!-- Jib needs target/classes; own id and target so that the antrun
+                                     configuration of the Lutece parent (tests) is not merged in -->
+                                <id>mkdir-classes</id>
                                 <phase>package</phase>
                                 <configuration>
-                                    <target>
+                                    <target combine.self="override">
                                         <mkdir dir="${project.build.directory}/classes" />
                                     </target>
                                 </configuration>
@@ -655,1136 +359,46 @@
                 </plugins>
             </build>
         </profile>
-        
-        <!-- ************************************ rendez-vous profile ************************** -->
-        <profile>
-            <!-- mvn clean package -Passembly,rendezvous -->
-            <id>rendezvous</id>
-            <properties>
-                <citelibre.packaging.base>citelibre-rendezvous</citelibre.packaging.base>
-                <citelibre.image.base>packaging-rendezvous</citelibre.image.base>
-                <citelibre.packaging.version>2.0.1</citelibre.packaging.version>
-            </properties>
-            <dependencyManagement>
-                <!-- PATCH : prevents from carrying v8 depdencies -->
-                <!-- TODO : switch to starters cause this is not a solid workaround -->
-                <dependencies>
-                    <dependency>
-                        <groupId>fr.paris.lutece</groupId>
-                        <artifactId>lutece-core</artifactId>
-                        <version>${lutece.core.version}</version>
-                        <type>lutece-core</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-httpaccess</artifactId>
-                        <version>${library.httpaccess.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-identitystore</artifactId>
-                        <version>${library.identitystore.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-jwt</artifactId>
-                        <version>${library.jwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-crmclient</artifactId>
-                        <version>${library.crmclient.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-grubusiness</artifactId>
-                        <version>${library.grubusiness.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-notifygru</artifactId>
-                        <version>${library.notifygru.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-asynchronousupload</artifactId>
-                        <version>${plugin.asynchronousupload.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-crmclient</artifactId>
-                        <version>${plugin.crmclient.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-solr</artifactId>
-                        <version>${plugin.solr.version}</version>
-                    </dependency>
-                    <!-- already declared directly (nearest wins), pinned so Maven stops walking their open ranges -->
-                    <dependency>
-                        <groupId>io.jsonwebtoken</groupId>
-                        <artifactId>jjwt</artifactId>
-                        <version>${jjwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-elastic</artifactId>
-                        <version>${library.elastic.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-signrequest</artifactId>
-                        <version>${library.signrequest.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>module-appointmentgru</artifactId>
-                        <version>${module.appointmentgru.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-address</artifactId>
-                        <version>${plugin.address.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-appointment</artifactId>
-                        <version>${plugin.appointment.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-captcha</artifactId>
-                        <version>${plugin.captcha.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-elasticdata</artifactId>
-                        <version>${plugin.elasticdata.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-elasticdata</artifactId>
-                        <version>${plugin.elasticdata.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-filegenerator</artifactId>
-                        <version>${plugin.filegenerator.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-genericattributes</artifactId>
-                        <version>${plugin.genericattributes.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-leaflet</artifactId>
-                        <version>${plugin.leaflet.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-modulenotifygrumappingmanager</artifactId>
-                        <version>${plugin.modulenotifygrumappingmanager.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-mydashboard</artifactId>
-                        <version>${plugin.mydashboard.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-mylutece</artifactId>
-                        <version>${plugin.mylutece.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-oauth2</artifactId>
-                        <version>${plugin.oauth2.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-rest</artifactId>
-                        <version>${plugin.rest.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-workflow</artifactId>
-                        <version>${plugin.workflow.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <!-- held by lutece-core's own declaration, pinned so Maven stops walking library-workflow-core's open ranges -->
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-rbac-api</artifactId>
-                        <version>${library.rbac.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-user-api</artifactId>
-                        <version>${library.user.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-workgroup-api</artifactId>
-                        <version>${library.workgroup.api.version}</version>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-            <dependencies>
-                <!-- 3rd parties -->
-                <dependency>
-                    <groupId>org.mnode.ical4j</groupId>
-                    <artifactId>ical4j</artifactId>
-                    <version>${ical4j.version}</version>
-                    <type>jar</type>
-                </dependency>
 
-                <!-- core -->
-		<dependency>
-			<groupId>fr.paris.lutece</groupId>
-			<artifactId>lutece-core</artifactId>
-			<version>${lutece.core.version}</version>
-			<type>lutece-core</type>
-		</dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-image</artifactId>
-                    <version>${library.image.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-workflow</artifactId>
-			<version>${plugin.workflow.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-
-                <!-- plugins -->
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-genericattributes</artifactId>
-			<version>${plugin.genericattributes.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-referencelist</artifactId>
-			<version>${plugin.referencelist.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-address</artifactId>
-			<version>${plugin.address.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-swaggerui</artifactId>
-                    <version>${plugin.swaggerui.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-sitelabels</artifactId>
-                    <version>${plugin.sitelabels.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-mydashboard</artifactId>
-                    <version>${plugin.mydashboard.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-appointment</artifactId>
-                    <version>${plugin.appointment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-profiles</artifactId>
-			<version>${plugin.profiles.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-filegenerator</artifactId>
-			<version>${plugin.filegenerator.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-regularexpression</artifactId>
-			<version>${plugin.regularexpression.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-mermaidjs</artifactId>
-			<version>${plugin.mermaidjs.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-
-                <!-- modules -->
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-desk</artifactId>
-                    <version>${module.appointment.desk.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-genericattributes-googlemaps</artifactId>
-                    <version>${module.genericattributes.googlemaps.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-solrsearchapp</artifactId>
-                    <version>${module.appointment.solrsearchapp.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-solr</artifactId>
-                    <version>${module.appointment.solr.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-appointment</artifactId>
-                    <version>${module.workflow.appointment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-alert</artifactId>
-                    <version>${module.appointment.alert.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-filling</artifactId>
-                    <version>${module.appointment.filling.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-address-autocomplete</artifactId>
-			<version>${module.address.autocomplete.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-notifygru-appointment</artifactId>
-                    <version>${module.notifygru.appointment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-genericattributes-address</artifactId>
-			<version>${module.genericattributes.address.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-elasticdata-appointment</artifactId>
-                    <version>${module.elasticdata.appointment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointmentgru</artifactId>
-                    <version>${module.appointmentgru.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-leaflet</artifactId>
-                    <version>${module.appointment.leaflet.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-mydashboard</artifactId>
-                    <version>${module.appointment.mydashboard.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-appointment-management</artifactId>
-                    <version>${module.appointment.management.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-workflow-notifygru</artifactId>
-			<version>${module.workflow.notifygru.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-modulenotifygrumappingmanager</artifactId>
-			<version>${plugin.modulenotifygrumappingmanager.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>library-signrequest</artifactId>
-			<version>${library.signrequest.version}</version>
-			<type>jar</type>
-		</dependency>
-            </dependencies>
-        </profile>
-        
-        <!-- **********************************  service EZ profile ******************************* -->
+        <!-- ************************************ serviceEZ profile ************************** -->
         <profile>
             <id>serviceez</id>
             <properties>
                 <citelibre.packaging.base>citelibre-serviceez</citelibre.packaging.base>
                 <citelibre.image.base>packaging-serviceez</citelibre.image.base>
-                <citelibre.packaging.version>1.0.2</citelibre.packaging.version>
+                <citelibre.packaging.version>2.0.0-beta-01-SNAPSHOT</citelibre.packaging.version>
+                <citelibre.context.root>serviceEZ</citelibre.context.root>
             </properties>
-            <dependencyManagement>
-                <!-- pin transitive open ranges ([x,)) : otherwise they resolve to Lutece 8 SNAPSHOTs
-                     or to very old versions referencing SNAPSHOTs that no longer exist -->
-                <dependencies>
-                    <dependency>
-                        <groupId>fr.paris.lutece</groupId>
-                        <artifactId>lutece-core</artifactId>
-                        <version>${lutece.core.version}</version>
-                        <type>lutece-core</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-elastic</artifactId>
-                        <version>${library.elastic.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-httpaccess</artifactId>
-                        <version>${library.httpaccess.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-jwt</artifactId>
-                        <version>${library.jwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-signrequest</artifactId>
-                        <version>${library.signrequest.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-captcha</artifactId>
-                        <version>${plugin.captcha.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-elasticdata</artifactId>
-                        <version>${plugin.elasticdata.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-leaflet</artifactId>
-                        <version>${plugin.leaflet.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-mylutece</artifactId>
-                        <version>${plugin.mylutece.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-oauth2</artifactId>
-                        <version>${plugin.oauth2.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-rest</artifactId>
-                        <version>${plugin.rest.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>io.jsonwebtoken</groupId>
-                        <artifactId>jjwt</artifactId>
-                        <version>${jjwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-grubusiness</artifactId>
-                        <version>${library.grubusiness.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-rbac-api</artifactId>
-                        <version>${library.rbac.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-user-api</artifactId>
-                        <version>${library.user.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-workgroup-api</artifactId>
-                        <version>${library.workgroup.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-mermaidjs</artifactId>
-                        <version>${plugin.mermaidjs.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-workflow</artifactId>
-                        <version>${plugin.workflow.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
-            <dependencies>
-                <!-- same as participEZ without the specifics mapping features -->
-                <!-- TODO when participEZ is clean -->
-            </dependencies>
-        </profile>
-        
-        <!-- ****************************************** particip EZ profile ************************** -->
-	<profile>
-            <id>participez</id>
-            <properties>
-                <citelibre.packaging.base>citelibre-participez</citelibre.packaging.base>
-                <citelibre.image.base>packaging-participez</citelibre.image.base>
-                <citelibre.packaging.version>1.0.0</citelibre.packaging.version>
-            </properties>
-            <dependencyManagement>
-                <!-- pin transitive open ranges ([x,)) : otherwise they resolve to Lutece 8 SNAPSHOTs
-                     or to very old versions referencing SNAPSHOTs that no longer exist -->
-                <dependencies>
-                    <dependency>
-                        <groupId>fr.paris.lutece</groupId>
-                        <artifactId>lutece-core</artifactId>
-                        <version>${lutece.core.version}</version>
-                        <type>lutece-core</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>io.jsonwebtoken</groupId>
-                        <artifactId>jjwt</artifactId>
-                        <version>${jjwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-archive</artifactId>
-                        <version>${library.archive.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-elastic</artifactId>
-                        <version>${library.elastic.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-httpaccess</artifactId>
-                        <version>${library.httpaccess.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-jwt</artifactId>
-                        <version>${library.jwt.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-rbac-api</artifactId>
-                        <version>${library.rbac.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-signrequest</artifactId>
-                        <version>${library.signrequest.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-user-api</artifactId>
-                        <version>${library.user.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-workflow-core</artifactId>
-                        <version>${library.workflow.core.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>library-workgroup-api</artifactId>
-                        <version>${library.workgroup.api.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>module-workflow-unittree</artifactId>
-                        <version>${module.workflow.unittree.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>module-workflow-userassignment</artifactId>
-                        <version>${module.workflow.userassignment.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-address</artifactId>
-                        <version>${plugin.address.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-captcha</artifactId>
-                        <version>${plugin.captcha.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-elasticdata</artifactId>
-                        <version>${plugin.elasticdata.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-forms</artifactId>
-                        <version>${plugin.forms.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-genericattributes</artifactId>
-                        <version>${plugin.genericattributes.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-leaflet</artifactId>
-                        <version>${plugin.leaflet.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-mylutece</artifactId>
-                        <version>${plugin.mylutece.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-oauth2</artifactId>
-                        <version>${plugin.oauth2.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-regularexpression</artifactId>
-                        <version>${plugin.regularexpression.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-rest</artifactId>
-                        <version>${plugin.rest.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-unittree</artifactId>
-                        <version>${plugin.unittree.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                    <dependency>
-                        <groupId>fr.paris.lutece.plugins</groupId>
-                        <artifactId>plugin-userassignment</artifactId>
-                        <version>${plugin.userassignment.version}</version>
-                        <type>lutece-plugin</type>
-                    </dependency>
-                </dependencies>
-            </dependencyManagement>
             <dependencies>
                 <dependency>
-                    <groupId>fr.paris.lutece</groupId>
-                    <artifactId>lutece-core</artifactId>
-                    <version>${lutece.core.version}</version>
-                    <type>lutece-core</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-archive</artifactId>
-                    <version>${library.archive.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.tools</groupId>
-                    <artifactId>library-sql-utils</artifactId>
-                    <version>${library.sql.utils.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-lucene</artifactId>
-                    <version>${library.lucene.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-user-api</artifactId>
-                    <version>${library.user.api.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-rbac-api</artifactId>
-                    <version>${library.rbac.api.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-workflow-core</artifactId>
-                    <version>${library.workflow.core.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-workgroup-api</artifactId>
-                    <version>${library.workgroup.api.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-jmx-api</artifactId>
-                    <version>${library.jmx.api.version}</version>
-                    <type>jar</type>
-                </dependency>
-
-                <!-- plugins -->
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-termofservice</artifactId>
-                    <version>${plugin.termofservice.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-verifybackurl</artifactId>
-                    <version>${plugin.verifybackurl.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-seo</artifactId>
-                    <version>${plugin.seo.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-myluteceaccessrules</artifactId>
-                    <version>${plugin.myluteceaccessrules.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <!--<dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-limitconnectedusers</artifactId>
-                    <version>${plugin.limitconnectedusers.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>-->
-				<dependency>
-					<groupId>fr.paris.lutece.plugins</groupId>
-					<artifactId>plugin-blog</artifactId>
-					<version>3.0.6-beta-01</version>
-					<type>lutece-plugin</type>
-				</dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-html</artifactId>
-                    <version>${plugin.html.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-contact</artifactId>
-                    <version>${plugin.contact.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-automaticroleprovider</artifactId>
-                    <version>${plugin.automaticroleprovider.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <!--<dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-accesscontrol</artifactId>
-                    <version>${plugin.accesscontrol.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>-->
-
-                <!-- modules -->
-                <!--<dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-accesscontrol-forms</artifactId>
-                    <version>${module.accesscontrol.forms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>-->
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-alertforms</artifactId>
-                    <version>${module.workflow.alertforms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-mylutece-cacheuserattribute</artifactId>
-                    <version>${module.mylutece.cacheuserattribute.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-elasticdata-forms</artifactId>
-                    <version>${module.elasticdata.forms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-breadcrumbaccordion</artifactId>
-                    <version>${module.forms.breadcrumbaccordion.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-documentproducer</artifactId>
-                    <version>${module.forms.documentproducer.version}</version>
-                    <type>lutece-plugin</type>
+                    <groupId>fr.paris.lutece.starters</groupId>
+                    <artifactId>forms-starter</artifactId>
                     <exclusions>
+                        <!-- PDF export: needs an external PDF service (htmltopdf). Also, the upgrade scripts of
+                             module-workflow-formstopdf 2.0.2-beta-04 declare the changeset author
+                             "workflow-formspdf" instead of the plugin name "workflow-formstopdf": on an empty
+                             database they are not marked as run, and the second startup fails (Liquibase
+                             replays update_db_workflow-formspdf-2.0.1-2.0.2.sql: duplicate column). -->
                         <exclusion>
-                            <artifactId>bcprov-jdk14</artifactId>
-                            <groupId>org.bouncycastle</groupId>
+                            <groupId>fr.paris.lutece.plugins</groupId>
+                            <artifactId>module-workflow-formstopdf</artifactId>
                         </exclusion>
                         <exclusion>
-                            <artifactId>bcprov-jdk14</artifactId>
-                            <groupId>bouncycastle</groupId>
+                            <groupId>fr.paris.lutece.plugins</groupId>
+                            <artifactId>plugin-htmltopdf</artifactId>
                         </exclusion>
                     </exclusions>
                 </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-multiviewmapleaflet</artifactId>
-                    <version>${module.forms.multiviewmapleaflet.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-solr</artifactId>
-                    <version>${module.forms.solr.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-template</artifactId>
-                    <version>${module.forms.template.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-				
-		<!-- Specific to Particip'EZ -->
-		<!-- Mapping features -->
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>plugin-carto</artifactId>
-			<version>${plugin.carto.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-cartography-solr</artifactId>
-			<version>${module.cartography.solr.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-genericattributes-cartography</artifactId>
-			<version>${module.genericattributes.cartography.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-forms-cartography</artifactId>
-			<version>${module.forms.cartography.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-
-		<!-- auto-assignment based on a location and field value -->
-		<dependency>
-			<groupId>fr.paris.lutece.plugins</groupId>
-			<artifactId>module-workflow-forms-carto-unittree</artifactId>
-			<version>${module.workflow.forms.carto.unittree.version}</version>
-			<type>lutece-plugin</type>
-		</dependency>
-
-
-
-
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-forms</artifactId>
-                    <version>${plugin.forms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-unittree</artifactId>
-                    <version>${plugin.unittree.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-workflow</artifactId>
-                    <version>${plugin.workflow.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-unittree</artifactId>
-                    <version>${module.forms.unittree.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-forms</artifactId>
-                    <version>${module.workflow.forms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-unittree</artifactId>
-                    <version>${module.workflow.unittree.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-upload</artifactId>
-                    <version>${module.workflow.upload.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-userassignment</artifactId>
-                    <version>${plugin.userassignment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-forms-userassignment</artifactId>
-                    <version>${module.forms.userassignment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-forms-automatic-assignment</artifactId>
-                    <version>${module.workflow.forms.automatic.assignment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-unittree-userassignment</artifactId>
-                    <version>${module.workflow.unittree.userassignment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-userassignment</artifactId>
-                    <version>${module.workflow.userassignment.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-htmltopdf</artifactId>
-                    <version>${plugin.htmltopdf.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-formstopdf</artifactId>
-                    <version>${module.workflow.formstopdf}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-profiles</artifactId>
-                    <version>${plugin.profiles.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-utils</artifactId>
-                    <version>${library.utils.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-filegenerator</artifactId>
-                    <version>${plugin.filegenerator.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-regularexpression</artifactId>
-                    <version>${plugin.regularexpression.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-genericattributes</artifactId>
-                    <version>${plugin.genericattributes.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-referencelist</artifactId>
-                    <version>${plugin.referencelist.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-asynchronousupload</artifactId>
-                    <version>${plugin.asynchronousupload.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-unittree-notification</artifactId>
-                    <version>${module.unittree.notification}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-mermaidjs</artifactId>
-                    <version>${plugin.mermaidjs.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-httpaccess</artifactId>
-                    <version>${library.httpaccess.version}</version>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-signrequest</artifactId>
-                    <version>${library.signrequest.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-jwt</artifactId>
-                    <version>${library.jwt.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-htmlpage</artifactId>
-                    <version>${plugin.htmlpage.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-systeminfo</artifactId>
-                    <version>${plugin.systeminfo.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-sitelabels</artifactId>
-                    <version>${plugin.sitelabels.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-grubusiness</artifactId>
-                    <version>${library.grubusiness.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>library-notifygru</artifactId>
-                    <version>${library.notifygru.version}</version>
-                    <type>jar</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-workflow-notifygru</artifactId>
-                    <version>${module.workflow.notifygru.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-notifygru-forms</artifactId>
-                    <version>${module.notifygru.forms.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-address</artifactId>
-                    <version>${plugin.address.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-address-autocomplete</artifactId>
-                    <version>${module.address.autocomplete.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-genericattributes-address</artifactId>
-                    <version>${module.genericattributes.address.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>module-genericattributes-openstreetmap</artifactId>
-                    <version>${module.genericattributes.openstreetmap.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>        
-                <!-- FIN TOUTES LES DEPENDANCES RAMENEES PAR LE FORMS-STARTER EN 7.1.2 -->
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-archive</artifactId>
-                    <version>${plugin.archive.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
-                <dependency>
-                    <groupId>fr.paris.lutece.plugins</groupId>
-                    <artifactId>plugin-modulenotifygrumappingmanager</artifactId>
-                    <version>${plugin.modulenotifygrumappingmanager.version}</version>
-                    <type>lutece-plugin</type>
-                </dependency>
             </dependencies>
         </profile>
+
+        <!-- TODO v8: profiles rendezvous (appointment-starter) and participez (forms-starter +
+             editorial plugins from the BOM), see MIGRATION-V8.md section 5. The v7 profiles are on
+             the main branch. -->
+
         <!--
-        Build local image named citelibre/${citelibre.image.base}:${image.version}
-        mvn clean package -Passembly,<app (ex:rendezvous)>,docker
+        Build the local image citelibre/${citelibre.image.base}:${image.version} (Open Liberty)
+        mvn clean package -Passembly,<app (ex: serviceez)>,docker
         -->
         <profile>
             <id>docker</id>
@@ -1811,11 +425,21 @@
                             </to>
                             <container>
                                 <appRoot>${image.workdir}</appRoot>
-                                <workingDirectory>${image.workdir}</workingDirectory>
+                                <!-- Liberty writes in the application folder (Lutece configuration), the
+                                     files added by Jib belong to root -->
+                                <user>0</user>
+                                <!-- same command as the Open Liberty image -->
                                 <entrypoint>
-                                    <arg>${image.workdir}/apache-tomcat/bin/catalina.sh</arg>
-                                    <arg>run</arg>
+                                    <arg>/opt/ol/helpers/runtime/docker-server.sh</arg>
                                 </entrypoint>
+                                <args>
+                                    <arg>/opt/ol/wlp/bin/server</arg>
+                                    <arg>run</arg>
+                                    <arg>defaultServer</arg>
+                                </args>
+                                <ports>
+                                    <port>8080</port>
+                                </ports>
                                 <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                                 <labels>
                                     <org.opencontainers.image.url>${project.scm.url}</org.opencontainers.image.url>
@@ -1825,29 +449,57 @@
                                     <org.opencontainers.image.authors>${project.artifactId}</org.opencontainers.image.authors>
                                     <org.opencontainers.image.vendor>${project.groupId}</org.opencontainers.image.vendor>
                                     <org.opencontainers.image.title>${image.name}</org.opencontainers.image.title>
-                                    <org.opencontainers.image.version>${project.version}</org.opencontainers.image.version>
-                                    <com.application.params>_JAVA_OPTIONS=...</com.application.params>
-                                    <com.application.cmd>docker run ${image.name} &lt;args&gt;</com.application.cmd>
+                                    <org.opencontainers.image.version>${image.version}</org.opencontainers.image.version>
                                 </labels>
                             </container>
                             <extraDirectories>
                                 <paths>
+                                    <!-- Liberty configuration (server.xml, server.env). Real path of the server:
+                                         in the Open Liberty image /config is a symbolic link to it, and Jib
+                                         would replace the link by a folder (configDropins would be lost) -->
                                     <path>
-                                        <from>${project.build.directory}/assembly/${citelibre.packaging.base}</from>
-                                        <into>${image.workdir}</into>
+                                        <from>${project.build.directory}/liberty-config</from>
+                                        <into>${liberty.server.dir}</into>
+                                    </path>
+                                    <!-- the exploded webapp, deployed as an expanded application -->
+                                    <path>
+                                        <from>${project.build.directory}/${citelibre.packaging.base}</from>
+                                        <into>${liberty.server.dir}/apps/${citelibre.context.root}.war</into>
                                     </path>
                                 </paths>
-                                <permissions>
-                                    <permission>
-                                        <file>${image.workdir}/**/*.sh</file>
-                                        <mode>755</mode>
-                                    </permission>
-                                </permissions>
                             </extraDirectories>
                             <outputPaths>
                                 <imageJson>${project.build.directory}/jib-image.json</imageJson>
                             </outputPaths>
                         </configuration>
+                    </plugin>
+                    <!-- Liberty configuration filtered with the context root of the application -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>liberty-config</id>
+                                <phase>prepare-package</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.directory}/liberty-config</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>runtime/liberty</directory>
+                                            <filtering>true</filtering>
+                                        </resource>
+                                    </resources>
+                                    <!-- only @...@ : ${...} belongs to the Liberty variables -->
+                                    <useDefaultDelimiters>false</useDefaultDelimiters>
+                                    <delimiters>
+                                        <delimiter>@</delimiter>
+                                    </delimiters>
+                                </configuration>
+                            </execution>
+                        </executions>
                     </plugin>
                 </plugins>
             </build>

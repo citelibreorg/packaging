@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    BSD 2-Clause License
+
+                                Copyright (c) 2025, CiteLibre
+
+                                Redistribution and use in source and binary forms, with or without
+                                modification, are permitted provided that the following conditions are met:
+
+                                1. Redistributions of source code must retain the above copyright notice, this
+                                list of conditions and the following disclaimer.
+
+                                2. Redistributions in binary form must reproduce the above copyright notice,
+                                this list of conditions and the following disclaimer in the documentation
+                                and/or other materials provided with the distribution.
+
+                                THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+                                AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+                                IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+                                DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+                                FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+                                DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+                                SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+                                CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+                                OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+                                OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+<!-- Open Liberty configuration of the CiteLibre applications (Lutece 8).
+     Copied to /config of the image by the docker profile of the pom; @citelibre.context.root@
+     is replaced at build time. The ${...} variables can be overridden by environment variables
+     of the container (e.g. portal_serverName, portal_password). -->
+<server description="CiteLibre">
+    <featureManager>
+        <feature>persistence-3.1</feature>
+        <feature>beanValidation-3.0</feature>
+        <feature>jndi-1.0</feature>
+        <feature>jdbc-4.2</feature>
+        <feature>localConnector-1.0</feature>
+        <feature>cdi-4.0</feature>
+        <feature>servlet-6.0</feature>
+        <feature>pages-3.1</feature>
+        <feature>mpConfig-3.1</feature>
+        <feature>mail-2.1</feature>
+        <feature>xmlBinding-4.0</feature>
+        <feature>concurrent-3.0</feature>
+        <feature>restfulWS-3.1</feature>
+        <feature>jsonb-3.0</feature>
+        <feature>mpHealth-4.0</feature>
+        <feature>mpTelemetry-2.0</feature>
+    </featureManager>
+
+    <variable name="http.port" defaultValue="8080"/>
+    <variable name="https.port" defaultValue="8443"/>
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="${http.port}" httpsPort="${https.port}"/>
+    <mpTelemetry source="message, trace, ffdc"/>
+
+    <applicationManager autoExpand="true"/>
+    <applicationMonitor dropinsEnabled="false" updateTrigger="disabled"/>
+    <application name="@citelibre.context.root@" context-root="@citelibre.context.root@"
+                 location="@citelibre.context.root@.war" type="war"/>
+
+    <!-- datasource jdbc/portal used by Lutece (WEB-INF/conf/db.properties, ManagedConnectionService).
+         Same defaults as the v7 images: database "lutece" on host "db". -->
+    <variable name="portal.serverName" defaultValue="db"/>
+    <variable name="portal.port" defaultValue="3306"/>
+    <variable name="portal.dbname" defaultValue="lutece"/>
+    <variable name="portal.user" defaultValue="root"/>
+    <variable name="portal.password" defaultValue="root"/>
+    <library id="jdbcLib">
+        <fileset dir="${server.config.dir}/apps/@citelibre.context.root@.war/WEB-INF/lib" includes="mariadb-java-client-*.jar"/>
+    </library>
+    <dataSource jndiName="jdbc/portal">
+        <jdbcDriver libraryRef="jdbcLib"
+                    javax.sql.DataSource="org.mariadb.jdbc.MariaDbDataSource"
+                    javax.sql.ConnectionPoolDataSource="org.mariadb.jdbc.MariaDbDataSource"
+                    javax.sql.XADataSource="org.mariadb.jdbc.MariaDbDataSource"/>
+        <properties url="jdbc:mariadb://${portal.serverName}:${portal.port}/${portal.dbname}"
+                    user="${portal.user}" password="${portal.password}"/>
+    </dataSource>
+</server>

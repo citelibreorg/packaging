@@ -47,6 +47,20 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : formulaire lisible en mode sombre
+
+- `theme-citelibre` (`develop_core8`, non commité) : en mode sombre, `dark-theme.css` laissait
+  `--lutece-ds-neutral-100` en gris clair (`#f0f0f0`), fond du panneau `.step-current`, alors que le
+  texte passe en blanc. Règles sombres ajoutées (fichier source et version minifiée importée par
+  `theme.css`) : `.step-current`, `.step-current .step-content .step-group` et la barre d'actions du
+  récapitulatif prennent les surfaces sombres du thème (voiles blancs translucides, comme le menu).
+- Vérifié avec la démo (formulaire recréé dans le BO) : en mode sombre le formulaire est lisible, le mode
+  clair est inchangé. Nettoyé.
+- Constat (`packaging`) : Jib date les fichiers de l'image au 1er janvier 1970 ; Liberty renvoie donc le
+  même `Last-Modified` à chaque version et un navigateur qui revalide son cache garde l'ancienne CSS
+  (constaté pendant ce test). À régler dans le profil `docker` (`filesModificationTime` de Jib) ou par
+  un numéro de version dans les URL des CSS du thème.
+
 ### 2026-12-11 (nuit, fin) : surcharge `step_view.html` de ServiceEZ supprimée
 
 - La surcharge v7 de `skin/plugins/forms/step_view.html` ne faisait qu'envelopper le formulaire dans une
@@ -298,5 +312,5 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Contraste du formulaire en mode sombre (thème) ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
+3. Dates des fichiers de l'image (cache navigateur, Jib) ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

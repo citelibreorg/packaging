@@ -47,6 +47,17 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-11 (nuit, fin) : déconnexion BO sans confirmation
+
+- `plugin-adminauthenticationoauth2` (fork, `migration-v8`, non commité) : `Oauth2AuthenticationJspBean`
+  construit l'URL de déconnexion avec le bon séparateur (`&` quand l'URL a déjà des paramètres, au lieu d'un
+  second `?`), n'ajoute pas de paramètre de retour quand l'URL a déjà `redirect_uri=` ou
+  `post_logout_redirect_uri=` (nom configurable : `adminauthenticationoauth2.logout.redirectParameter`,
+  `redirect_uri` par défaut comme en v7) et ajoute `id_token_hint` (jeton d'identité de l'utilisateur).
+  78/78 contrôles, build OK.
+- Vérifié avec la démo : après la déconnexion BO, Keycloak ferme la session sans demander de
+  confirmation et renvoie vers la page de connexion. Nettoyé.
+
 ### 2026-12-11 (nuit, fin) : droits de l'administrateur ServiceEZ
 
 - `packaging` (non commité) : la surcharge `adminauthenticationoauth2.properties` de ServiceEZ définit
@@ -274,6 +285,6 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Déconnexion BO (plugin) ; revoir
+3. Revoir
    `step_view.html` ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

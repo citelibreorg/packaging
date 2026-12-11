@@ -17,7 +17,8 @@ récentes en haut.
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | 🟡 ServiceEZ : testé avec la plateforme `demo` (connexions FO et BO Keycloak OK) ; chemin `/citelibre-serviceez` non commité |
-| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ à faire |
+| `demo` | `demo` / `migration-v8` | 🟡 ServiceEZ adapté à la v8 et testé avec le lanceur ; non commité |
+| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ RendezVous et Particip'EZ à faire ; `ops` à faire |
 
 ## Points ouverts
 
@@ -45,6 +46,29 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-11 (nuit, suite) : `demo` sur la branche `migration-v8`
+
+- `main` de `demo` : les quatre sujets v7 en attente depuis octobre sont commités (signés) et poussés :
+  upsert des statuts de plugins dans `02-auth-keycloak.sql`, anonymisation du dump Particip'EZ, section
+  README Particip'EZ, version de l'image ServiceEZ (1.0.2). `migration-v8` part de ce `main`.
+- `migration-v8` (non commité) :
+  - `citelibre-serviceez/.env` : image `2.0.0-beta-01-SNAPSHOT` ; `PORTAL_SERVERNAME` / `PORTAL_DBNAME`
+    au lieu de `PORTAL_URL` ; les deux variables de data client renommées ; BO sur le realm
+    `citelibre_backoffice` (`ADMINAUTHENTICATIONOAUTH2_CALLBACKHANDLER_*`, `_AUTHSERVERCONF` /
+    `_AUTHCLIENTCONF`), attributs Keycloak et premier administrateur ; `&amp;` → `&` dans les URL de
+    déconnexion ; variables v7 de mylutece-oauth2 sans propriété v8 retirées ;
+  - `citelibre-serviceez/docker-compose.yml` : mêmes variables ; plus de fichiers SQL montés (ils
+    n'existaient pas : base vide, Liquibase) ; plus de volume de logs Tomcat ;
+  - `citelibre.sh` et `citelibre.ps1` : `logs` suit la sortie du conteneur quand l'appli n'a pas de logs
+    Tomcat (v8) ; `citelibre.ps1` non testé (pas de `pwsh` sur le poste) ;
+  - `citelibre-common/sql/init_db.sh` : ignore l'absence de fichier SQL au lieu d'afficher une erreur.
+- Test : `./citelibre.sh start serviceez --lite --no-browser` avec l'image v8 construite en local : base
+  créée, Liquibase OK, connexion BO `admin@citelibre.org` OK, `./citelibre.sh logs serviceez` OK. Nettoyé
+  avec `./citelibre.sh reset` puis suppression des images ; état Docker identique à avant.
+- Constat : la déconnexion BO n'a plus de `&amp;` mais Keycloak demande toujours une confirmation : le
+  plugin ajoute un second `?redirect_uri=` à `post_logout_redirect_uri` et n'envoie pas de
+  `id_token_hint` (à corriger dans `plugin-adminauthenticationoauth2`).
 
 ### 2026-12-11 (nuit) : ServiceEZ v8 avec la plateforme `demo`
 
@@ -238,6 +262,6 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
    publication.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. Commiter le chemin `/citelibre-serviceez` ; adapter `demo` (variables v8, branche `migration-v8`) ;
-   droits de l'admin ServiceEZ ; déconnexion BO ; revoir `step_view.html` ; signaler le bug de formstopdf.
+3. Commiter `demo` / `migration-v8` ; droits de l'admin ServiceEZ ; déconnexion BO (plugin) ; revoir
+   `step_view.html` ; signaler le bug de formstopdf ; puis RendezVous (pom, config, `demo`).
 4. `module-workflow-forms-carto-unittree` (D2).

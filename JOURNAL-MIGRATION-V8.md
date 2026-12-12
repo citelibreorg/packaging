@@ -31,8 +31,8 @@ récentes en haut.
   `packaging` devra le déclarer (en v7 comme en v8).
 - **Demande à l'équipe Lutece** : publication des plugins qu'on migre dans `lutece-platform` (D1, D2).
   Le thème n'en dépend plus.
-- **Reprise d'une base v7 (Liquibase)** : procédure validée et appliquée au dump de démo RendezVous
-  (entrées du 12/12). Reste à la documenter pour `ops` (sites en production).
+- **Reprise d'une base v7 (Liquibase)** : documentée dans [REPRISE-BASE-V7.md](REPRISE-BASE-V7.md).
+  À référencer depuis `ops` et à jouer sur ServiceEZ et Particip'EZ quand leur image v8 existera.
 - **plugin-workflow v8, `lock_date`** : `create_db_workflow.sql` et `update_db_workflow-7.0.1-7.0.2.sql`
   déclarent `lock_date TIMESTAMP DEFAULT NULL`. Sur MariaDB < 10.10 (`explicit_defaults_for_timestamp=OFF`),
   la colonne devient `NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()` : toute ressource
@@ -52,6 +52,20 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (soir) : procédure de reprise d'une base v7 documentée
+
+[REPRISE-BASE-V7.md](REPRISE-BASE-V7.md) décrit la reprise pour un site en production : relever les
+versions v7, premier démarrage v8, remise des versions v7, second démarrage, vérifications. Les versions
+v7 ne sont écrites nulle part dans la base : un script les lit dans le webapp v7 (descripteurs de plugins,
+jar du core) et produit le SQL. Il remplace la liste écrite à la main pour le test de RendezVous.
+
+Vérifié en construisant hors ligne les trois webapps v7 (branche `main`, worktree jetable dans `~/temp`,
+supprimé ensuite) : pour RendezVous, le SQL produit donne les mêmes versions que celui du test (core
+`7.1.7-beta-01`, appointment `3.0.8`, workflow `6.0.9-beta-01`…), et sa suppression des clés v8 absentes
+du webapp v7 vise les mêmes composants (`appointment-importer`, thème `citelibre`), `xmltransformer` étant
+gardé. La reprise elle-même n'a pas été rejouée. Pas de doc dans `ops` pour l'instant : le dépôt a des
+modifications en cours d'une autre session.
 
 ### 2026-12-12 (fin) : logos d'en-tête et de pied de page du thème v8
 

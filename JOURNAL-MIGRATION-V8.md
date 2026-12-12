@@ -31,15 +31,23 @@ récentes en haut.
   `packaging` devra le déclarer (en v7 comme en v8).
 - **Demande à l'équipe Lutece** : publication des plugins qu'on migre dans `lutece-platform` (D1, D2).
   Le thème n'en dépend plus.
-- **Configuration CiteLibre de l'authentification BO en v8** (à faire dans `packaging`) : la surcharge
-  Spring `adminauthenticationoauth2_context.xml` disparaît. Il faudra régler par propriétés (ou
-  variables d'environnement) :
-  - `adminauthenticationoauth2.callbackHandler.server` / `.client` = `adminauthenticationoauth2.server` /
-    `adminauthenticationoauth2.client` (par défaut, le plugin utilise ceux du FO, comme en v7) ;
-  - `adminauthenticationoauth2.server.*` et `adminauthenticationoauth2.client.*` (endpoints, client id
-    et secret, aujourd'hui dans les variables `ADMINAUTHENTICATIONOAUTH2_*`) ;
-  - `adminauthenticationoauth2.dataclient.adminAuthData.dataServerUri`. La surcharge v7 mettait ce
-    data client en « default » : ce n'est plus le cas, l'URL de connexion BO le nomme explicitement.
+- **Reprise d'une base v7 (Liquibase)** : procédure validée et appliquée au dump de démo RendezVous
+  (entrées du 12/12). Reste à la documenter pour `ops` (sites en production).
+- **plugin-workflow v8, `lock_date`** : `create_db_workflow.sql` et `update_db_workflow-7.0.1-7.0.2.sql`
+  déclarent `lock_date TIMESTAMP DEFAULT NULL`. Sur MariaDB < 10.10 (`explicit_defaults_for_timestamp=OFF`),
+  la colonne devient `NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()` : toute ressource
+  créée ou modifiée reste verrouillée 5 minutes, et la première action de workflow échoue
+  (`ResourceWorkflowLockedException`). Correctif à proposer : `TIMESTAMP NULL DEFAULT NULL`. Contourné dans
+  `demo` (option MariaDB, colonne corrigée dans le dump). Ticket à ouvrir (texte à fournir).
+- **Thème CiteLibre v8, logo d'en-tête** : `_theme.ftl` fait `dskey('portal.theme.site_property.menu.logo')!'…'`,
+  mais `dskey` renvoie « DS Value Missing » et non null : `<img src="DS Value Missing">`. Le pied de page
+  (`logoFooter`, clé vide) affiche une image vide. Le thème `lutece` du core teste ce cas. À corriger dans
+  `develop_core8` ; touche aussi les installations neuves.
+- **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage
+  `fullIndexingDaemon` (v7 : `true` dans la surcharge Spring) ; l'indexation complète ne tourne plus par
+  le démon, seulement depuis le BO.
+- **`js/util/actb`** (RendezVous, ServiceEZ) : aucun usage trouvé dans le core v8 ni dans les sources de
+  référence ; gardé pour l'instant.
 - **Non testé sur un site qui tourne** :
   - les correctifs v7 de `library-theme-citelibre` (libellés de la page « Propriétés du site » du BO) ;
   - le thème v8 de `develop_core8`.
@@ -48,6 +56,73 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (fin) : dump de démo RendezVous v8, testé sur la plateforme `demo`
+
+- **Dump** : `demo/citelibre-rendezvous/sql/00-init.sql` est désormais une base Lutece 8. Produit par la
+  procédure de reprise à partir du dump v7 et de `02-auth-keycloak.sql`, mais sans les rendez-vous de
+  démo : `03-demo-appointments.sql` reste généré à part et se charge tel quel sur le schéma v8.
+  `01-auth-database.sql` (module absent en v8) et `02-auth-keycloak.sql` (inclus dans le dump) sont
+  supprimés. Au démarrage, Liquibase ne joue rien.
+- **`demo` (branche `migration-v8`)** : image `packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`, variables v8
+  (`PORTAL_SERVERNAME`/`PORTAL_DBNAME`, data clients, `&` au lieu de `&amp;`, variables `MYLUTECE_OAUTH2_*`
+  v7 retirées), plus de volume de logs Tomcat. MariaDB de RendezVous et de ServiceEZ lancées avec
+  `--explicit-defaults-for-timestamp=ON` (bug `lock_date` de plugin-workflow, voir Points ouverts).
+- **Tests** (`./citelibre.sh start rendezvous --lite`, puis `reset` et nouveau départ) : connexion BO
+  admin (3 formulaires, workflow, liste des rendez-vous de démo), connexion FO usager, prise de rendez-vous
+  anonyme avec mail de confirmation dans Mailpit. Avant le correctif `lock_date`, le rendez-vous était
+  créé mais la confirmation échouait (`ResourceWorkflowLockedException`). Seules erreurs restantes : Solr
+  (absent en mode lite) et un mail « Votre compte a expiré » envoyé à `admin@lutece.fr`, compte du dump v7.
+  Logo d'en-tête cassé (bug du thème, voir Points ouverts). Plateforme, images et volumes supprimés.
+
+### 2026-12-12 (suite) : reprise d'une base v7 par Liquibase, testée sur le dump de démo RendezVous
+
+plugin-liquibase (code de `TestIncludeAllFilter`) : sur une base sans `DATABASECHANGELOG`, le premier
+démarrage ne joue rien et enregistre les versions v8, car une base v7 n'enregistre aucune version. La
+reprise consiste à remettre ensuite les versions v7 dans le datastore : au démarrage suivant, les scripts
+dont la version cible dépasse la version v7 sont joués.
+
+Procédure testée (dump `demo` 00 à 03, image v8 de RendezVous, MariaDB jetable, tout supprimé ensuite) :
+
+1. charger le dump v7, démarrer une fois la v8, puis l'arrêter ;
+2. dans `core_datastore`, remettre `core.plugins.status.<plugin>.version` aux versions v7 du pom de `main`
+   (image 2.0.1) : core `7.1.7-beta-01`, appointment `3.0.8`, workflow `6.0.9-beta-01`, etc. ;
+   **supprimer** la clé des composants nouveaux en v8 (`appointment-importer`, thème `citelibre`), pour
+   que leurs scripts de création tournent ; **garder** la version v8 de `xmltransformer` : ses tables
+   `core_style*` venaient du core v7, et son script de création les supprimerait ;
+3. redémarrer : 31 changesets sont joués (core 7.1.8 → 8.0.2, appointment, workflow, genericattributes,
+   solr, profiles, mydashboard…), sans erreur. Le schéma est alors en v8 (`core_mode` supprimé,
+   `core_portlet.id_template` présent, `longitude` en double). Les données sont gardées : 3 formulaires
+   et 39 rendez-vous. Le thème global est `citelibre` ;
+4. un troisième démarrage ne rejoue rien.
+
+Les anciens styles XSL (`core_style`, ids 3 à 8) sont supprimés par les scripts du core 7.1.9 et 8.0.2 :
+c'est voulu par le core. Le dump n'a aucun portlet.
+
+### 2026-12-12 : RendezVous en v8 (en cours, non commité)
+
+- **pom** : profil `rendezvous` (`appointment-starter` et, depuis le BOM, appointment-leaflet,
+  appointment-mydashboard, mydashboard, appointment-solr, appointment-solrsearchapp,
+  elasticdata-appointment, address, address-autocomplete, genericattributes-address, profiles,
+  regularexpression, sitelabels), image `packaging-rendezvous:3.0.0-beta-01-SNAPSHOT`. Abandonnés :
+  googlemaps, swaggerui, library-image, notifygru-alert, jcaptcha.
+- **Conf** : comme ServiceEZ (DataSource JNDI, `config.properties` du core v8, Liquibase, `plugins.dat`
+  avec les 45 plugins de la webapp). Le BO garde son serveur OAuth2 dédié (realm
+  `citelibre_backoffice`, client `monadmin`) en propriétés `adminauthenticationoauth2.server/client.*`,
+  data client `adminAuthData` par défaut ; l'admin reçoit les 50 droits v8 (25 du core, 25 des plugins).
+  Index elasticdata préfixés `citelibre_` dans `elasticdata-appointment.properties`. Supprimés : runtime
+  Tomcat, les six contextes Spring, mylutece-database (propriétés et 27 templates, module absent).
+- **Surcharges supprimées** : les cinq templates BO d'appointment (corrections v7 de locale, d'onglets et
+  de `?c` déjà dans le plugin v8) ; `skin/site/plugins/htmlpage/page_htmlpage.html` (mauvais chemin, déjà
+  inopérant en v7) ; `css/admin/plugins/appointment` (plus chargé en v8) ;
+  `leaflet-appointmentsearch.js` (le v8 est réécrit sans jQuery ni esri) ; `images/` (logos identiques à
+  ceux du thème, `none.svg` déplacé dans le core v8). `page_template4.html` gardé (macros v8, sans
+  `hasHeader`).
+- **Tests** (image Jib + MariaDB jetable, tout supprimé ensuite) : base vide, Liberty démarre l'appli en
+  11 s, 149 tables, `/health` UP, second démarrage sans erreur ; FO et BO redirigent vers les bons
+  clients OAuth2. Seule erreur : Solr absent (attendu sans la plateforme). Sur le dump de démo v7 :
+  démarrage sans erreur mais aucun script de montée joué (voir Points ouverts). Pas encore testé avec la
+  plateforme `demo` (connexions FO/BO, prise de rendez-vous).
 
 ### 2026-12-11 (nuit, fin) : bug de `module-workflow-formstopdf` signalé (LUT-36018)
 

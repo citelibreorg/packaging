@@ -392,9 +392,85 @@
             </dependencies>
         </profile>
 
-        <!-- TODO v8: profiles rendezvous (appointment-starter) and participez (forms-starter +
-             editorial plugins from the BOM), see MIGRATION-V8.md section 5. The v7 profiles are on
-             the main branch. -->
+        <!-- ************************************ rendezvous profile ************************* -->
+        <profile>
+            <id>rendezvous</id>
+            <properties>
+                <citelibre.packaging.base>citelibre-rendezvous</citelibre.packaging.base>
+                <citelibre.image.base>packaging-rendezvous</citelibre.image.base>
+                <citelibre.packaging.version>3.0.0-beta-01-SNAPSHOT</citelibre.packaging.version>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>fr.paris.lutece.starters</groupId>
+                    <artifactId>appointment-starter</artifactId>
+                </dependency>
+                <!-- RendezVous extras, versions from the BOM (MIGRATION-V8.md section 5) -->
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-appointment-leaflet</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-appointment-mydashboard</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-mydashboard</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-appointment-solr</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-appointment-solrsearchapp</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-elasticdata-appointment</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-address</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-address-autocomplete</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-genericattributes-address</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-profiles</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-regularexpression</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-sitelabels</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+            </dependencies>
+        </profile>
+
+        <!-- TODO v8: profile participez (forms-starter + editorial plugins from the BOM), see
+             MIGRATION-V8.md section 5. The v7 profile is on the main branch. -->
 
         <!--
         Build the local image citelibre/${citelibre.image.base}:${image.version} (Open Liberty)

@@ -18,7 +18,7 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
-| `ops` | `ops` / `migration-v8` | 🟡 RendezVous en v8 testé sur un minikube jetable (FO et BO Keycloak OK) ; non commité ; branche rebasée sur `main` (`88873f9`), à pousser en `--force-with-lease` |
+| `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ Particip'EZ bloqué par D2 et D4 ; `ops` à passer en v8 |
 
 ## Points ouverts
@@ -53,6 +53,30 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (nuit) : `ops` complet avec des images locales
+
+Décision de Loris : `ops` déploie des images construites en local ; les releases v8 sur Docker Hub
+viendront après.
+
+- **ServiceEZ** ajouté (image v8 `2.0.0-beta-01-SNAPSHOT`) : ConfigMap reprise de `demo` (serveur et
+  client OAuth2 du BO, attributs Keycloak, compte `admin@citelibre.org` administrateur à la première
+  connexion), base vide créée par Liquibase (`00-init.sql` réduit à un commentaire, un fichier `.sql`
+  étant requis par dossier), sondes `/health`, chemin `/citelibre-serviceez` dans l'ingress ;
+- **Particip'EZ** reste en v7 (`1.0.0`, construite depuis `main` de `packaging`) ;
+- **`3_deploy.sh`** charge par défaut les trois images locales dans minikube et s'arrête si l'une
+  manque, en rappelant la commande de build ; `CITELIBRE_IMAGES` remplace la liste (vide : rien) ;
+- README, `AGENTS.md`, `4_expose.sh` et descriptions de placeholders à jour.
+
+Test sur un profil minikube jetable, par `3_deploy.sh` lui-même (`MINIKUBE_PROFILE=citelibre-v8-test`) :
+les trois images chargées, `bundlebee:apply@k8s` OK, trois pods prêts sans redémarrage (RendezVous
+10 s, ServiceEZ 14 s, Particip'EZ 13 s ; 161, 182 et 257 tables). Connexion BO Keycloak sur les trois
+applications (SSO), connexion FO sur ServiceEZ. Profil, images et `target/` supprimés ensuite ; Docker
+revenu à l'état d'avant.
+
+Vu en passant : après une connexion FO lancée directement par
+`servlet/plugins/oauth2/callback?data_client=authData`, ServiceEZ redirige vers `servlet/Portal.jsp` (404) ;
+l'utilisateur est pourtant connecté. Sans page d'origine, la redirection est relative au servlet.
 
 ### 2026-12-12 (soir, fin) : `ops` en v8 pour RendezVous, testé sur minikube
 

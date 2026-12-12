@@ -38,11 +38,7 @@ récentes en haut.
   la colonne devient `NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()` : toute ressource
   créée ou modifiée reste verrouillée 5 minutes, et la première action de workflow échoue
   (`ResourceWorkflowLockedException`). Correctif à proposer : `TIMESTAMP NULL DEFAULT NULL`. Contourné dans
-  `demo` (option MariaDB, colonne corrigée dans le dump). Ticket à ouvrir (texte à fournir).
-- **Thème CiteLibre v8, logo d'en-tête** : `_theme.ftl` fait `dskey('portal.theme.site_property.menu.logo')!'…'`,
-  mais `dskey` renvoie « DS Value Missing » et non null : `<img src="DS Value Missing">`. Le pied de page
-  (`logoFooter`, clé vide) affiche une image vide. Le thème `lutece` du core teste ce cas. À corriger dans
-  `develop_core8` ; touche aussi les installations neuves.
+  `demo` (option MariaDB, colonne corrigée dans le dump). Ticket à ouvrir par Loris (texte prêt, rappel programmé le lundi 14/12 à 8 h).
 - **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage
   `fullIndexingDaemon` (v7 : `true` dans la surcharge Spring) ; l'indexation complète ne tourne plus par
   le démon, seulement depuis le BO.
@@ -56,6 +52,22 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (fin) : logos d'en-tête et de pied de page du thème v8
+
+`_theme.ftl` (`develop_core8`) testait `dskey(...)!'défaut'`, mais `dskey` renvoie « DS Value Missing »
+et non null : en-tête `<img src="DS Value Missing">`, pied de page vide (clé présente mais vide). Le
+thème teste maintenant la clé comme le thème `lutece` du core (vide ou absente → défaut) :
+
+- en-tête : logo CiteLibre `images/logo-pack-dark.min.svg`, bleu marine sur l'en-tête blanc, blanc en
+  mode sombre (règle existante de `dark-theme.css`). Le fond blanc opaque du SVG est retiré, sans quoi
+  le mode sombre affichait un rectangle blanc ; ce fichier ne sert qu'ici dans le thème (Keycloak a sa
+  propre copie dans `demo` et `ops`) ;
+- pied de page : logo Lutece `themes/skin/citelibre/images/logo.png`, celui du lien « - LUTECE » du pied
+  de page du core.
+
+Testé sur la plateforme `demo` (RendezVous, modes clair et sombre). Touche aussi les installations
+neuves (ServiceEZ).
 
 ### 2026-12-12 (fin) : dump de démo RendezVous v8, testé sur la plateforme `demo`
 

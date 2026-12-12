@@ -18,7 +18,7 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
-| `ops` | `ops` / `migration-v8` | 🟡 branche créée le 12/12 depuis `main` (`56487ed`), poussée ; seul commit : lien vers la procédure de reprise (`e0eb92f`) ; déploiement Kubernetes encore en v7 |
+| `ops` | `ops` / `migration-v8` | 🟡 RendezVous en v8 testé sur un minikube jetable (FO et BO Keycloak OK) ; non commité ; branche rebasée sur `main` (`88873f9`), à pousser en `--force-with-lease` |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ Particip'EZ bloqué par D2 et D4 ; `ops` à passer en v8 |
 
 ## Points ouverts
@@ -53,6 +53,41 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (soir, fin) : `ops` en v8 pour RendezVous, testé sur minikube
+
+Sur `ops` / `migration-v8`, RendezVous passe à l'image v8 (repris de `demo`) :
+
+- ConfigMap : `PORTAL_SERVERNAME` / `PORTAL_DBNAME` au lieu de `PORTAL_URL`, adresses userinfo en
+  `..._DATACLIENT_ADMINAUTHDATA_...` et `..._DATACLIENT_AUTHDATA_...`, variables
+  `MYLUTECE_OAUTH2_SERVER_*` / `CLIENT_*` supprimées, `&amp;` → `&` ; les adresses Keycloak gardent
+  le préfixe `/keycloak` d'`ops` ;
+- image `3.0.0-beta-01-SNAPSHOT` par défaut, sondes `/health/ready` et `/health/live` ;
+- SQL : dump v8 de `demo` (sans données de démo), `02-auth-keycloak.sql` supprimé ;
+- MariaDB partagée avec `--explicit-defaults-for-timestamp=ON`, par un nouveau placeholder
+  `database.args` du modèle de base de données ;
+- `AGENTS.md` et l'exemple de `3_deploy.sh` à jour.
+
+Incident de branche : le commit de réparation de `main` (`6509608`, fichiers Particip'EZ oubliés dans
+`56487ed`) a aussi pris ces modifications, alors non commitées. `main` les annule par `88873f9`, qui
+remet les fichiers de `56487ed` et garde ceux de Particip'EZ ; `migration-v8` est rebasée dessus.
+
+Test : profil minikube jetable `citelibre-v8-test` (le profil `minikube` de Loris contient un
+déploiement v7 avec ses données : un déploiement v8 dessus aurait démarré sur la base v7 sans reprise).
+Image chargée, `bundlebee:apply@k8s` OK. RendezVous démarre en 9 s ; 161 tables, 93 changesets
+enregistrés, `lock_date` nullable, option MariaDB active. BO : connexion Keycloak `admin@citelibre.org`,
+43 plugins, aucun formulaire (pas de données de démo). FO : connexion Keycloak `test@citelibre.org`
+par `servlet/plugins/oauth2/callback?data_client=authData`. Profil supprimé ensuite, image et `target/`
+retirés.
+
+Constats, sans lien avec ces modifications :
+
+- Particip'EZ ne démarre pas : l'image `citelibre/packaging-participez:1.0.0` (défaut sur `main`)
+  n'existe pas sur Docker Hub (`pull access denied`) ;
+- les mails partent vers `mailpit:1025` (`config.properties` de `packaging`, déjà en v7), absent d'`ops` ;
+- la page de connexion FO (`page=mylutece&action=login`) n'affiche pas de bouton Keycloak (non vérifié
+  en v7) ;
+- Solr renvoie une erreur de type MIME à l'indexation.
 
 ### 2026-12-12 (soir, fin) : branche `migration-v8` dans `ops`
 

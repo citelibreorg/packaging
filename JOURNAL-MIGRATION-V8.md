@@ -11,14 +11,15 @@ récentes en haut.
 | Plan de migration et journal | `packaging` / `migration-v8` | ✅ rédigés, poussés (`2c88fdf`) |
 | `library-theme-citelibre` | `develop` | ✅ correctifs v7 poussés (`bf26315`) |
 | `library-theme-citelibre` | `migration-v8` | 🗑️ migrée (`64ff402`) puis **abandonnée en v8** ; branche inutilisée |
-| `theme-citelibre` | `develop_core8` | 🟡 parent 8.0.4 et clés `portal.theme.*` poussés (`94baebf`) ; mentions de Paris en attente (D7) ; non publié |
+| `theme-citelibre` | `develop_core8` | 🟡 logos d'en-tête et de pied de page corrigés, poussés (`c000ef6`) ; mentions de Paris en attente (D7) ; non publié |
 | Publication du thème | `theme-citelibre` | ✅ branché sur le Nexus pour publier ses artefacts (11/12, info de Loris) ; dépôt Nexus à confirmer |
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
 | `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
-| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | 🟡 ServiceEZ : testé avec la plateforme `demo` (connexions FO et BO Keycloak OK) ; chemin `/citelibre-serviceez` non commité |
-| `demo` | `demo` / `migration-v8` | 🟡 ServiceEZ adapté à la v8 et testé avec le lanceur ; non commité |
-| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ RendezVous et Particip'EZ à faire ; `ops` à faire |
+| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
+| `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
+| `ops` | `ops` / `migration-v8` | 🟡 branche créée le 12/12 depuis `main` (`56487ed`), poussée ; seul commit : lien vers la procédure de reprise (`e0eb92f`) ; déploiement Kubernetes encore en v7 |
+| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ Particip'EZ bloqué par D2 et D4 ; `ops` à passer en v8 |
 
 ## Points ouverts
 
@@ -52,6 +53,13 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-12 (soir, fin) : branche `migration-v8` dans `ops`
+
+Branche créée depuis `main` (`56487ed`, avec l'upgrade Bundlebee 2.0.0 et le déploiement Particip'EZ v7)
+et poussée par Loris. Seul commit pour l'instant : `e0eb92f`, lien du `README.adoc` vers
+[REPRISE-BASE-V7.md](REPRISE-BASE-V7.md). Ce lien n'est pas sur `main` : `main` reste aligné sur
+`origin/main`.
 
 ### 2026-12-12 (soir) : procédure de reprise d'une base v7 documentée
 

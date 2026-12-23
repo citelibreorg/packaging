@@ -23,7 +23,7 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 23/12/2026 : les huit PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
+État relevé le 23/12/2026 : les neuf PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -35,6 +35,7 @@ récentes en haut.
 | `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | In Review |
 | `module-cartography-solr` | page carte : indexation du seul objet créé | [LUT-36363](https://dev.lutece.paris.fr/bugtracker/issues/36363) | [#14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) | 23/12 | In Review |
 | `module-cartography-solr` | infobulles : une requête Solr par couche | [LUT-36365](https://dev.lutece.paris.fr/bugtracker/issues/36365) | [#15](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/15) | 23/12 | In Review |
+| `module-cartography-solr` | carte sans jQuery : recherche d'adresse, messages, bouton | [LUT-36366](https://dev.lutece.paris.fr/bugtracker/issues/36366) | [#16](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/16) | 23/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « To be tested »), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -87,6 +88,16 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : recherche d'adresse de la carte
+
+- `module-cartography-solr`, LUT-36366, PR #16 : la recherche d'adresse, les messages d'erreur et le bouton de la carte
+  marchent sans jQuery. Les 7 fichiers introuvables ne sont plus demandés. Testé dans un navigateur.
+- Le service d'adresses configuré ne couvre que la France : sans effet utile sur la démo (Accra), suffisant pour une ville
+  française. À choisir le jour où une ville hors de France utilisera Particip'EZ.
+- L'image Particip'EZ se construit avec les PR #14, #15 et #16 réunies. Tests rejoués sur un site jetable : bulles, page
+  carte, recherche d'adresse au navigateur, 20 demandes sur 20 bien affectées, plus aucun fichier en 404.
+- À corriger dans `theme-citelibre` : en thème sombre, les alertes sont illisibles (texte blanc sur fond clair).
 
 ### 2026-12-23 : infobulles de la carte
 
@@ -156,8 +167,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 - Profil `participez` : `forms-starter`, 13 extras du BOM, modules carto en versions fixées. Core du BOM
   (8.0.2-beta-05). Image `packaging-participez:2.0.0-beta-01-SNAPSHOT`. `plugin-archive` n'est plus nécessaire.
 - Avant de construire, installer en local (`mvn install`) : `module-cartography-solr` (fork `lobtx`,
-  branches `LUT-36363-map-page-index-created-object` et `LUT-36365-map-popup-one-request` fusionnées en local, sans
-  conflit, tant que les PR #14 et #15 ne sont pas intégrées),
+  branches `LUT-36363-map-page-index-created-object`, `LUT-36365-map-popup-one-request` et
+  `LUT-36366-map-without-jquery` fusionnées en local, sans conflit, tant que les PR #14, #15 et #16 ne sont pas intégrées),
   `module-forms-cartography` (branche `LUT-36352-sql-runafter` du fork) et `module-workflow-forms-carto-unittree`
   (`migration-v8` du fork), en plus du thème et de `plugin-adminauthenticationoauth2`.
 - Conf reprise de ServiceEZ, avec trois différences : `conf/plugins/search-solr.properties` complet (contourne
@@ -172,7 +183,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 - Pas testé à ce stade : Keycloak, champs du compte usager, mails (voir l'entrée `demo` du même jour), Elasticsearch.
 - Constats :
   - hors de toute zone, l'usager a une erreur 500 (corrigé dans le dump, voir l'entrée « demandes hors zone ») ;
-  - la carte v8 utilise encore jQuery, absent du core v8 : recherche d'adresse et bouton de réduction inactifs (la v7
+  - (corrigé, LUT-36366) la carte v8 utilise encore jQuery, absent du core v8 : recherche d'adresse et bouton de réduction inactifs (la v7
     de Particip'EZ les masquait) ;
   - bugs à signaler : 7 fichiers JS et CSS en 404 demandés par la page de la carte et l'autocomplétion d'adresse.
 
@@ -674,7 +685,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Suivre les huit PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Suivre les neuf PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

@@ -15,7 +15,7 @@ récentes en haut.
 | Publication du thème | `theme-citelibre` | ✅ branché sur le Nexus pour publier ses artefacts (11/12, info de Loris) ; dépôt Nexus à confirmer |
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK ; poussé sur le fork (`1a74652`), [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) ouverte vers `develop` le 11/12, en attente de revue et de publication |
-| `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ ; [étude carto](ETUDE-CARTO.md) commencée |
+| `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
 | `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
@@ -61,6 +61,34 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : correctifs de `plugin-carto` et `module-forms-cartography` (D4)
+
+- `module-forms-cartography` : script SQL déplacé dans le dossier du module, `runAfter:forms` (règles de LUT-33257),
+  `logicalFilePath` et précondition. Ticket
+  [LUT-36352](https://dev.lutece.paris.fr/bugtracker/issues/36352), [PR #5](https://github.com/lutece-platform/lutece-form-module-forms-cartography/pull/5) ouverte.
+- `plugin-carto` : suppression de `search-solr.properties`. Ticket
+  [LUT-36351](https://dev.lutece.paris.fr/bugtracker/issues/36351), [PR #12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) ouverte.
+- Testés ensemble sur un site v8 jetable (BOM 8.0.0-beta-04) : installation sur base vide, redémarrage, base existante,
+  indexation Solr des 20 zones, 22 demandes sur 22 bien affectées. Rien n'a été retouché à la main dans le site.
+- Les mêmes défauts
+  existent en v7 (`develop_core7`), non traités.
+- Reste à demander à l'équipe Lutece : publier `module-cartography-solr` 2.0.1 (LUT-33273) et les deux correctifs.
+
+### 2026-12-23 : `module-workflow-forms-carto-unittree` migré en v8 (D2)
+
+- D2 tranchée : le module est migré (contribution à `lutece-platform`), le workflow de Particip'EZ ne change pas.
+- Fork `lobtx`, branche `migration-v8`, version 2.0.0-SNAPSHOT : CDI, jakarta, Liquibase, gabarit BO. Pas de changement
+  de schéma. Copies inutilisées de classes de `module-workflow-forms` supprimées.
+- Bugs corrigés : configuration partagée entre administrateurs, suppression de la configuration en erreur, position d'un
+  autre dossier utilisée quand il n'y en a pas, seul le dernier polygone d'une couche testé.
+- Tests : 5/5 (HSQLDB), script SQL joué sur MariaDB 10.11, `verify-migration` 77/78 sans échec.
+- Test réel sur un site v8 jetable (BOM 8.0.0-beta-04, MariaDB 10.6, Solr 9.1.1) avec le formulaire, le workflow et les 20
+  zones de Particip'EZ : 22 demandes envoyées par le FO, unité attendue dans les 22 cas ; écran de configuration vérifié.
+- Hors de toute zone, la tâche n'affecte rien et la tâche suivante du workflow de Particip'EZ (affectation automatique
+  d'une unité) échoue : « The target unit does not exist », l'usager voit une erreur 500. À traiter dans le workflow.
+- D4 : trois défauts des modules carto 2.0.0 empêchent de les reprendre tels quels, voir [ETUDE-CARTO.md](ETUDE-CARTO.md).
+- La performance (une requête Solr par zone) reste dans [ETUDE-CARTO.md](ETUDE-CARTO.md).
 
 ### 2026-12-23 : étude cartographie (D2, D4), première lecture du code
 

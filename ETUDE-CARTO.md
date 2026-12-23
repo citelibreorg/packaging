@@ -3,7 +3,7 @@
 Suite de D2 et D4 ([MIGRATION-V8.md](MIGRATION-V8.md) §9). Document de travail, commencé le 23/12/2026.
 Le client signale (14/12) des lenteurs dans les modules de cartographie, à améliorer et à migrer en v8.
 
-**État : lecture du code seulement, rien n'est mesuré.** Les écrans lents vus par le client restent à préciser.
+**État : lecture du code et un premier relevé, pas encore de mesure de temps.** Les écrans lents vus par le client restent à préciser.
 
 ## Modules
 
@@ -13,7 +13,7 @@ Le client signale (14/12) des lenteurs dans les modules de cartographie, à amé
 | `module-cartography-solr` | 1 700 lignes | 1.0.2 | 2.0.0 | améliorer (cœur du problème) |
 | `module-genericattributes-cartography` | 300 lignes | 1.0.2 | 2.0.0 | vérifier |
 | `module-forms-cartography` | 250 lignes | 1.0.3 | 2.0.0 | vérifier |
-| `module-workflow-forms-carto-unittree` | 3 600 lignes | 1.0.0 | **aucune** | migrer (D2) et corriger |
+| `module-workflow-forms-carto-unittree` | 3 600 lignes | 1.0.0 | migrée le 23/12, testée, [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte (LUT-36353) | améliorer (cause 7) |
 | `module-forms-cartography-explorer` | 1 200 lignes | `develop_core7` | `develop`, jamais publié | hors périmètre ? utilisation par Particip'EZ à confirmer |
 
 Les causes ci-dessous sont dans la version 1.0.1 de `module-cartography-solr` comme dans la 2.0.0 : la migration v8 n'a
@@ -47,8 +47,26 @@ Enregistrement et traitements :
 
 - `CoordinateXPage._idMap` est `static` : la carte choisie par un usager change celle des autres.
 - `map.limit.result.solr=100` : au-delà de 100 points par couche, le reste n'est pas affiché, sans message.
-- `formsCartoTask` ne teste que le dernier polygone d'une couche qui en a plusieurs.
+- `formsCartoTask` ne teste que le dernier polygone d'une couche qui en a plusieurs (corrigé dans la migration v8 du
+  module, 23/12).
 - `carto_coordonnee.coordonnee_x/y` sont en `float`, donc arrondis ; le GeoJSON garde la valeur exacte.
+
+## Blocages des modules 2.0.0 sur un site v8 (D4)
+
+Trouvés le 23/12 en montant un site v8 sur une base vide (BOM 8.0.0-beta-04). Contournés à la main pour le test.
+
+| Module | Défaut | Effet | `develop` |
+| --- | --- | --- | --- |
+| `module-cartography-solr` | dossier SQL `cartosolr`, différent du nom du plugin | Liquibase arrête le démarrage | corrigé (LUT-33273), non publié |
+| `module-forms-cartography` | type de question inséré sans identifiant, avant ceux de `plugin-forms` | doublon sur l'identifiant 1, démarrage arrêté | LUT-36352, [PR #5](https://github.com/lutece-platform/lutece-form-module-forms-cartography/pull/5) ouverte |
+| `plugin-carto` | livre son propre `search-solr.properties` | écrase celui de `plugin-solr`, indexation en erreur | LUT-36351, [PR #12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) ouverte |
+| `module-cartography-solr` | `httpclient` 4.5.13 | refusé par l'enforcer du pom v8 | dépendance retirée (LUT-31568), non publié |
+
+## Premier relevé
+
+Site v8, carte de Particip'EZ (21 couches, 20 zones, infobulles vides) : environ **61 requêtes Solr par demande envoyée**,
+soit 21 pour afficher le formulaire, 21 pour le récapitulatif et 20 pour la tâche de workflow. Chaque affichage écrit aussi
+20 erreurs `icon API: Provider 'Coordonnees' not found` dans les logs.
 
 ## Pistes, à chiffrer après mesure
 

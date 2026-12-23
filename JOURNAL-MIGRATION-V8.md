@@ -110,9 +110,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   PR [lutece-wf-plugin-workflow#94](https://github.com/lutece-platform/lutece-wf-plugin-workflow/pull/94)
   ouverte le 22/12, à relire et fusionner.
   Garder le contournement MariaDB tant que le BOM n'embarque pas une version corrigée.
-- **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage
-  `fullIndexingDaemon` (v7 : `true` dans la surcharge Spring) ; l'indexation complète ne tourne plus par
-  le démon, seulement depuis le BO.
+- **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage `fullIndexingDaemon` (v7 : `true` dans la surcharge
+  Spring). Conséquence vérifiée le 23/12 : rien ne part vers Elasticsearch tant qu'un agent ne lance pas « Indexation complète ». Toujours
+  absent de la branche `develop` du module. Ticket et PR à faire.
 - **`js/util/actb`** (RendezVous, ServiceEZ) : aucun usage trouvé dans le core v8 ni dans les sources de
   référence ; gardé pour l'instant.
 - **Non testé sur un site qui tourne** :
@@ -123,6 +123,31 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : documentation utilisateur dans un conteneur optionnel
+
+- Demande de Loris : une doc pour les utilisateurs, déployée au choix. Nouveau dossier `citelibre-user-guide` : cinq pages (rendez-vous,
+  signalements, démarches, espace agent), captures prises sur la démo, image nginx sans droits root (`citelibre/user-guide`), servie sur `/aide/`.
+- `demo` : option `--user-guide` des lanceurs, carte sur le portail si le conteneur répond. `ops` : alveolus `citelibre-user-guide`, hors de `citelibre`.
+- Vérifié : pages en clair, sombre et mobile, liens, aucun appel externe, applications intactes quand la doc est arrêtée,
+  descripteurs `ops` générés. Pas testé : déploiement sur un cluster, `citelibre.ps1`.
+
+### 2026-12-23 : Elasticsearch et Kibana dans `demo`
+
+Démo complète lancée avec les trois applications.
+
+- RendezVous : 39 rendez-vous, 46 étapes, 3 182 créneaux envoyés ; tableau de bord affiché dans le BO, chiffres justes (32 à venir, 6 passés, 1 annulé).
+  Particip'EZ : réponses envoyées. ServiceEZ n'embarque pas ce module.
+- Corrigé dans `demo` :
+  - `kibana/init.sh` n'était lancé par rien et appelait une mauvaise adresse : service `init-kibana` ;
+  - `KIBANA_URL` sans le préfixe `/kibana` ;
+  - tableau de bord préimporté dans RendezVous (`04-demo-kibana.sql`) ;
+  - période par défaut de 15 minutes, portée à un an avant et après ; plus de statistiques envoyées à Elastic ;
+  - cadre vide dans le BO : la v8 exige l'en-tête `Cross-Origin-Embedder-Policy`, ajouté par le httpd.
+- Corrigé dans `packaging` : **rôles du premier administrateur**. La v8 n'en gardait que trois sur dix. Sans `workflow_manager`, un agent
+  ne pouvait pas traiter un rendez-vous ; sans `kibana_dashboards_manager`, il ne voyait aucun tableau de bord.
+- Icônes ajoutées aux actions de rendez-vous de la démo : la v8 n'affiche que l'icône, les boutons étaient vides. Traitement vérifié jusqu'au
+  bout : « Rendez-vous honoré », état changé, mail reçu. Sur la fiche, le nom de l'action n'apparaît pas au survol (il apparaît dans la liste).
 
 ### 2026-12-23 : mise en page du thème CiteLibre
 

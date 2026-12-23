@@ -128,12 +128,20 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Journal
 
+### 2026-12-23 : page d'accueil de la démo
+
+- Demande de Loris : l'aligner sur le thème CiteLibre. Mêmes couleurs, police et bandeau, clair et sombre, plus aucun fichier chargé d'Internet.
+- Les services d'abord, avec un accès usager et un accès agent ; ServiceEZ, qui manquait, est ajouté ; comptes de démo affichés.
+- Un service arrêté est signalé avec la commande pour le lancer. Avant, la page annonçait toujours « All systems operational ».
+
 ### 2026-12-23 : documentation utilisateur dans un conteneur optionnel
 
 - Demande de Loris : une doc pour les utilisateurs, déployée au choix, dans son propre dépôt : [citelibreorg/doc](https://github.com/citelibreorg/doc).
 - Cinq pages HTML (rendez-vous, signalements, démarches, espace agent), captures prises sur la démo, image nginx sans droits root,
   servie sur `/aide/`. Scripts : aperçu, construction, démo, Kubernetes.
 - Dans `demo`, le httpd garde le chemin `/aide` et la carte du portail, affichée seulement si la doc répond.
+- Publiée aussi sur https://citelibreorg.github.io/doc/. Chrome l'a signalée comme dangereuse le soir même, sans doute à tort : capture de la
+  page de connexion retirée, signalement à faire à Google.
 - Vérifié : pages en clair, sombre et mobile, liens, aucun appel externe, ajout et retrait dans la démo, déploiement et retrait sur un
   minikube jetable (règles de sécurité `restricted`).
 

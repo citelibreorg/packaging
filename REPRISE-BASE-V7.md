@@ -125,6 +125,10 @@ Un démarrage suivant ne rejoue rien.
   500 : c'est attendu, le schéma n'est pas encore à jour. Centrer ensuite la carte : la v7 forçait Accra dans un
   gabarit surchargé, supprimé en v8, et le modèle de carte vaut (0, 0) :
   `UPDATE carto_map_template SET center_map_x = 5.55602, center_map_y = -0.1969, default_zoom = 13 WHERE id_modele_carte = 1;`
+- **Particip'EZ, demandes hors zone** : en v7, une demande sans unité trouvée passait sans affectation. En v8, elle est
+  refusée et l'usager a une erreur 500 (LUT-36138). Avant l'ouverture au public, ajouter une unité par défaut dans le BO :
+  tâche d'affectation automatique de l'action d'arrivée, une règle par type de problème vers l'unité voulue, **après**
+  toutes les règles existantes (la première règle qui correspond l'emporte). Exemple : dump de `demo`.
 - **ServiceEZ** : procédure non testée. Le SQL généré à l'étape 1 s'adapte aux plugins
   de chaque application, mais la liste des composants nouveaux en v8 est à relire.
 - **Comptes (RendezVous)** : les comptes BO et FO viennent de Keycloak (OAuth2) ; l'image v8 n'utilise

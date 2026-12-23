@@ -16,10 +16,27 @@ récentes en haut.
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK ; poussé sur le fork (`1a74652`), [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) ouverte vers `develop` le 11/12, en attente de revue et de publication |
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
-| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
-| `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; release Docker Hub v8 à faire |
+| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ les trois applications testées avec la plateforme `demo`, poussées ; procédure de reprise d'une base v7 poussée (`e288797`) |
+| `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, poussées (`2ffa350`) |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`81b8468`) ; release Docker Hub v8 à faire |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
+
+## Suivi des PR chez Lutece
+
+État relevé le 23/12/2026 : les six PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
+
+| Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
+|---|---|---|---|---|---|
+| `plugin-workflow` | `lock_date` nullable | [LUT-36338](https://dev.lutece.paris.fr/bugtracker/issues/36338) | [#94](https://github.com/lutece-platform/lutece-wf-plugin-workflow/pull/94) | 22/12 | In Review |
+| `module-forms-cartography` | installation sur base vide | [LUT-36352](https://dev.lutece.paris.fr/bugtracker/issues/36352) | [#5](https://github.com/lutece-platform/lutece-form-module-forms-cartography/pull/5) | 23/12 | In Review |
+| `plugin-carto` | indexation Solr | [LUT-36351](https://dev.lutece.paris.fr/bugtracker/issues/36351) | [#12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) | 23/12 | In Review |
+| `module-workflow-forms-carto-unittree` | migration v8 | [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353) | [#1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) | 23/12 | In Progress (pas de statut de revue dans ce projet) |
+| `plugin-adminauthenticationoauth2` | migration v8 | [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361) | [#4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) | 11/12 | In Progress (pas de statut de revue dans ce projet) |
+| `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | Recorded, à passer en revue |
+
+Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
+([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « To be tested »), `module-workflow-formstopdf` 2.1.0-beta-02 et
+`plugin-liquibase` 2.0.3-beta-02 ([LUT-36018](https://dev.lutece.paris.fr/bugtracker/issues/36018) fermé).
 
 ## Points ouverts
 
@@ -28,7 +45,8 @@ récentes en haut.
   passage (24 h par défaut) ou le mail suivant. Constaté deux fois sur Particip'EZ. Contourné dans le dump de `demo`
   (démon toutes les 60 s), et dans le dump RendezVous d'`ops`. Sur une base vide, le core insère 24 h en SQL, une
   variable d'environnement n'y change rien : à régler dans le BO après l'installation (README d'`ops`). Ticket
-  [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362), corrigé pour la v8 seulement ; PR à ouvrir.
+  [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362), v8 seulement,
+  [PR #1008](https://github.com/lutece-platform/lutece-core/pull/1008) ouverte le 23/12, en attente de revue.
 - **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
   le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
   Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :
@@ -42,7 +60,7 @@ récentes en haut.
 - **Demande à l'équipe Lutece** : publication des plugins qu'on migre dans `lutece-platform` (D1, D2).
   Le thème n'en dépend plus.
 - **Reprise d'une base v7 (Liquibase)** : documentée dans [REPRISE-BASE-V7.md](REPRISE-BASE-V7.md).
-  À référencer depuis `ops` et à jouer sur ServiceEZ et Particip'EZ quand leur image v8 existera.
+  Jouée sur Particip'EZ le 23/12 (126 changesets, aucun échec). À référencer depuis `ops` et à jouer sur ServiceEZ.
 - **plugin-workflow v8, `lock_date`** : `create_db_workflow.sql` et `update_db_workflow-7.0.1-7.0.2.sql`
   déclarent `lock_date TIMESTAMP DEFAULT NULL`. Sur MariaDB < 10.10 (`explicit_defaults_for_timestamp=OFF`),
   la colonne devient `NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()` : toute ressource
@@ -67,6 +85,20 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : Particip'EZ, demandes hors zone
+
+- Un point hors des zones, ou l'absence de point, donnait une erreur 500 et la demande n'aboutissait pas.
+- Cause : en v7, l'affectation automatique sans unité trouvée écrivait une erreur dans les logs et continuait. En v8, elle
+  refuse l'action, choix de l'équipe Lutece (LUT-36138). Pas de correctif à demander.
+- Correction dans le dump de `demo`, sans code : 22 règles ajoutées à la fin de la tâche 8, une par type de problème, vers
+  « Client Service Unit ». La question « Entity assigned » reste vide dans ce cas, comme en v7.
+- Un nouveau type de problème demandera sa règle. `ops` démarre sur une base vide : rien à changer, mais prévoir cette
+  unité par défaut en créant le workflow. Même point ajouté à [REPRISE-BASE-V7.md](REPRISE-BASE-V7.md).
+- Essai écarté : poser l'unité par défaut avant les tâches carto (tâche « valeurs liées »). Les deux valeurs s'ajoutent et
+  l'unité par défaut l'emporte, même en zone.
+- Tests sur un banc jetable supprimé ensuite, ancien et nouveau dump côte à côte : 22 types en zone et hors zone (44/44),
+  22 types sans position (22/22), 20 zones (20/20). Écran de configuration de la tâche non ouvert dans le navigateur.
 
 ### 2026-12-23 : Solr d'`ops`
 
@@ -117,7 +149,7 @@ récentes en haut.
     navigateur (point placé sur la carte, récapitulatif, envoi).
 - Pas testé à ce stade : Keycloak, champs du compte usager, mails (voir l'entrée `demo` du même jour), Elasticsearch.
 - Constats :
-  - hors de toute zone, l'usager a une erreur 500 (tâche d'affectation d'unité suivante) ;
+  - hors de toute zone, l'usager a une erreur 500 (corrigé dans le dump, voir l'entrée « demandes hors zone ») ;
   - la carte v8 utilise encore jQuery, absent du core v8 : recherche d'adresse et bouton de réduction inactifs (la v7
     de Particip'EZ les masquait) ;
   - bugs à signaler : 7 fichiers JS et CSS en 404 demandés par la page de la carte et l'autocomplétion d'adresse.
@@ -146,7 +178,7 @@ récentes en haut.
 - Test réel sur un site v8 jetable (BOM 8.0.0-beta-04, MariaDB 10.6, Solr 9.1.1) avec le formulaire, le workflow et les 20
   zones de Particip'EZ : 22 demandes envoyées par le FO, unité attendue dans les 22 cas ; écran de configuration vérifié.
 - Hors de toute zone, la tâche n'affecte rien et la tâche suivante du workflow de Particip'EZ (affectation automatique
-  d'une unité) échoue : « The target unit does not exist », l'usager voit une erreur 500. À traiter dans le workflow.
+  d'une unité) échoue : « The target unit does not exist », l'usager voit une erreur 500. Corrigé dans le dump le même jour.
 - D4 : trois défauts des modules carto 2.0.0 empêchent de les reprendre tels quels, voir [ETUDE-CARTO.md](ETUDE-CARTO.md).
 - La performance (une requête Solr par zone) reste dans [ETUDE-CARTO.md](ETUDE-CARTO.md).
 
@@ -620,11 +652,9 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Suivre la [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4)
-   de `plugin-adminauthenticationoauth2` et demander sa publication à l'équipe Lutece.
+1. Suivre les six PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. `ops` : release Docker Hub des images v8 de RendezVous et ServiceEZ.
+3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées
    (LUT-36018 fermé : formstopdf 2.1.0-beta-02, liquibase 2.0.3-beta-02 ou plus).
-5. Particip'EZ : étude de performance et migration des modules carto (D2, D4), dont
-   `module-workflow-forms-carto-unittree`.
+5. Particip'EZ : étude de performance de la carte.

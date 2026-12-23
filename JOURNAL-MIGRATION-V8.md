@@ -18,15 +18,20 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
-| `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable ; Solr à corriger ; release Docker Hub v8 à faire |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging` et `demo`, testé le 23/12 ; `ops` à passer en v8 |
 
 ## Points ouverts
 
+- **Solr d'`ops` sans index** : aucun core `citelibre` n'est créé (la démo le fait avec `solr-precreate` et son
+  configset), et le volume est monté sur `/usr/share/solr/data` alors que Solr écrit dans `/var/solr`. La recherche ne
+  marche pour aucune application, et **la carte et l'affectation de Particip'EZ ne peuvent pas fonctionner dans `ops`**.
 - **Mails de workflow retardés (core v8)** : `MailService` réveille le démon `mailSender` dès la mise en file, parfois
   avant la validation de la transaction du workflow. Le démon trouve alors une file vide, et le mail attend le prochain
   passage (24 h par défaut) ou le mail suivant. Constaté deux fois sur Particip'EZ. Contourné dans le dump de `demo`
-  (démon toutes les 60 s) ; à régler aussi dans `ops`, et ticket à ouvrir sur le core.
+  (démon toutes les 60 s), et dans le dump RendezVous d'`ops`. Sur une base vide, le core insère 24 h en SQL, une
+  variable d'environnement n'y change rien : à régler dans le BO après l'installation (README d'`ops`). Ticket à ouvrir
+  sur le core.
 - **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
   le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
   Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :
@@ -65,6 +70,16 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : Particip'EZ en v8 dans `ops`, surcharge des paramètres
+
+- Particip'EZ : image `2.0.0-beta-01-SNAPSHOT`, sondes `/health`, base **vide** comme ServiceEZ. Le dump v7
+  (`00-init.sql.gz`, données de démo d'Accra) est retiré : `ops` est la production.
+- Surcharge : `-D<paramètre>=…`, documenté dans le README, ne marchait pour aucune valeur de `default.properties`
+  (adresse publique, mots de passe, secrets, namespace) : le plugin Bundlebee donne la priorité au fichier importé. Les
+  valeurs par défaut sont maintenant des propriétés du `pom.xml`. Rendu par défaut identique, surcharge vérifiée.
+- Test sur minikube jetable (kubeconfig séparé) : 218 tables, aucun échec Liquibase, connexion BO Keycloak, écrans
+  formulaires, workflow, carte et entités. RendezVous et ServiceEZ pas redéployés. Tout a été supprimé ensuite.
 
 ### 2026-12-23 : Particip'EZ en v8 dans `demo`
 

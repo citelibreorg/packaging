@@ -14,8 +14,8 @@ récentes en haut.
 | `theme-citelibre` | `develop_core8` | 🟡 logos d'en-tête et de pied de page corrigés, poussés (`c000ef6`) ; mentions de Paris en attente (D7) ; non publié |
 | Publication du thème | `theme-citelibre` | ✅ branché sur le Nexus pour publier ses artefacts (11/12, info de Loris) ; dépôt Nexus à confirmer |
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
-| `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK, commité (`b69f78b`) ; à pousser sur le fork puis PR vers `lutece-platform` |
-| `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ |
+| `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK ; poussé sur le fork (`1a74652`), [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) ouverte vers `develop` le 11/12, en attente de revue et de publication |
+| `module-workflow-forms-carto-unittree` (D2) | lutece-platform | ⏳ à faire, bloquant pour Particip'EZ ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
 | `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
@@ -23,8 +23,11 @@ récentes en haut.
 
 ## Points ouverts
 
-- **LUT-36018 (formstopdf)** : en attente d'acceptation du ticket. Contournement en place (module et
-  htmltopdf exclus de ServiceEZ) ; réintégrer le module une fois le bug corrigé, si l'export PDF est utile.
+- **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
+  le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
+  Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :
+  attendre formstopdf 2.1.0-beta-02 et liquibase 2.0.3-beta-02 (ou plus) avant de réintégrer le module et
+  `htmltopdf` dans ServiceEZ. Contournement toujours en place.
 - **D1 à D4, D6, D7** : voir [MIGRATION-V8.md](MIGRATION-V8.md) §9.
 - **D7 (mentions de Paris dans le thème v8)** : question prévue au point du vendredi 04/12/2026 ; la
   décision n'est pas encore reportée ici. Rien n'est modifié dans le thème d'ici là.
@@ -39,7 +42,12 @@ récentes en haut.
   la colonne devient `NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()` : toute ressource
   créée ou modifiée reste verrouillée 5 minutes, et la première action de workflow échoue
   (`ResourceWorkflowLockedException`). Correctif à proposer : `TIMESTAMP NULL DEFAULT NULL`. Contourné dans
-  `demo` (option MariaDB, colonne corrigée dans le dump). Ticket à ouvrir par Loris (texte prêt, rappel programmé le lundi 14/12 à 8 h).
+  `demo` (option MariaDB, colonne corrigée dans le dump). Le 22/12 : correctif
+  testé (MariaDB 10.6 et 11.8, MySQL 5.7) et poussé sur le fork `lobtx`, branche `LUT-36338-lock-date-nullable` ; ticket
+  [LUT-36338](https://dev.lutece.paris.fr/bugtracker/issues/36338),
+  PR [lutece-wf-plugin-workflow#94](https://github.com/lutece-platform/lutece-wf-plugin-workflow/pull/94)
+  ouverte le 22/12, à relire et fusionner.
+  Garder le contournement MariaDB tant que le BOM n'embarque pas une version corrigée.
 - **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage
   `fullIndexingDaemon` (v7 : `true` dans la surcharge Spring) ; l'indexation complète ne tourne plus par
   le démon, seulement depuis le BO.
@@ -53,6 +61,29 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : étude cartographie (D2, D4), première lecture du code
+
+- Six dépôts carto de `lutece-platform` clonés dans `~/temp/carto`, lus en v7 et en v8. Constats, défauts et suite dans
+  [ETUDE-CARTO.md](ETUDE-CARTO.md). Rien n'est mesuré à ce stade.
+- La 2.0.0 (v8) garde les mêmes causes de lenteur que la 1.0.1 : la reprendre telle quelle ne règle rien.
+- Attendu de Loris : écrans lents selon le client et volumes de données.
+
+### 2026-12-18 : LUT-36018 fermé
+
+- [LUT-36018](https://dev.lutece.paris.fr/bugtracker/issues/36018) (Liquibase rejoue
+  `update_db_workflow-formspdf-2.0.1-2.0.2.sql` au deuxième démarrage, colonne en double) : reproduit,
+  corrigé sur `develop` le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`),
+  validé le 17/12 sur MariaDB 11.8, fermé, version cible 2.1.0. Suite : LUT-36179 pour les gardes
+  `information_schema` sous HSQLDB (sans effet sur MariaDB).
+- Le correctif n'est pas encore dans une beta publiée : on garde le contournement (module exclu de
+  ServiceEZ) jusqu'aux prochaines betas.
+
+### 2026-12-18 : PR de migration v8 de `plugin-adminauthenticationoauth2`
+
+- [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4)
+  « [v8] migrate to Lutece 8 », ouverte le 11/12 de `lobtx:migration-v8` vers `develop` du dépôt
+  officiel ; elle pointe sur `1a74652` (dernier commit local). Reste : revue, fusion et publication.
 
 ### 2026-12-12 (nuit) : `ops` complet avec des images locales
 
@@ -501,8 +532,11 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Pousser `plugin-adminauthenticationoauth2` sur le fork, PR vers `lutece-platform` et demande de
-   publication.
+1. Suivre la [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4)
+   de `plugin-adminauthenticationoauth2` et demander sa publication à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
-3. RendezVous (pom, config, `demo`). Suivre LUT-36018 (formstopdf) pour réintégrer le module.
-4. `module-workflow-forms-carto-unittree` (D2).
+3. `ops` : release Docker Hub des images v8 de RendezVous et ServiceEZ.
+4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées
+   (LUT-36018 fermé : formstopdf 2.1.0-beta-02, liquibase 2.0.3-beta-02 ou plus).
+5. Particip'EZ : étude de performance et migration des modules carto (D2, D4), dont
+   `module-workflow-forms-carto-unittree`.

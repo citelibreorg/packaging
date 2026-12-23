@@ -19,7 +19,7 @@ récentes en haut.
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
 | `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
-| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | ⏳ Particip'EZ bloqué par D2 et D4 ; `ops` à passer en v8 |
+| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ : image v8 et reprise de la base v7 testées le 23/12, reste `demo` et la connexion Keycloak ; `ops` à passer en v8 |
 
 ## Points ouverts
 
@@ -61,6 +61,29 @@ récentes en haut.
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : Particip'EZ en v8 (`packaging`)
+
+- Profil `participez` : `forms-starter`, 13 extras du BOM, modules carto en versions fixées. Core du BOM
+  (8.0.2-beta-05). Image `packaging-participez:2.0.0-beta-01-SNAPSHOT`. `plugin-archive` n'est plus nécessaire.
+- Avant de construire, installer en local (`mvn install`) : `module-cartography-solr` (`develop`),
+  `module-forms-cartography` (branche `LUT-36352-sql-runafter` du fork) et `module-workflow-forms-carto-unittree`
+  (`migration-v8` du fork), en plus du thème et de `plugin-adminauthenticationoauth2`.
+- Conf reprise de ServiceEZ, avec trois différences : `conf/plugins/search-solr.properties` complet (contourne
+  LUT-36351), `solr.indexer.page.enable=true` et indexation complète (sinon les zones ne sont pas indexées).
+- Supprimés : runtime Tomcat, contextes Spring, XSL et gabarits v7 (menu, pied de page, logo AMA, fil d'Ariane, couleurs
+  vertes, carte centrée sur Accra). Le site prend le thème CiteLibre v8. À décider : refaire ou non cet habillage.
+- Tests, sur un banc jetable supprimé ensuite (MariaDB 10.6, Solr 9.1.1) :
+  - base vide : 218 tables, 117 changesets, aucune erreur ;
+  - reprise du dump v7 : 126 changesets, aucun échec, rien de rejoué au redémarrage, données gardées ;
+  - formulaire réel avec le workflow complet : 20 zones sur 20 affectées à la bonne unité, et parcours fait au
+    navigateur (point placé sur la carte, récapitulatif, envoi).
+- Pas testé : connexions Keycloak BO et FO, champs du compte usager (retirés pour le test), mails, Elasticsearch.
+- Constats :
+  - hors de toute zone, l'usager a une erreur 500 (tâche d'affectation d'unité suivante) ;
+  - la carte v8 utilise encore jQuery, absent du core v8 : recherche d'adresse et bouton de réduction inactifs (la v7
+    de Particip'EZ les masquait) ;
+  - bugs à signaler : 7 fichiers JS et CSS en 404 demandés par la page de la carte et l'autocomplétion d'adresse.
 
 ### 2026-12-23 : correctifs de `plugin-carto` et `module-forms-cartography` (D4)
 

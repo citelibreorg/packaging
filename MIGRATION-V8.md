@@ -170,8 +170,8 @@ Hors BOM, **réellement utilisés** dans le dump de démo :
 
 | Artefact | Usage constaté | v8 | Action proposée |
 |---|---|---|---|
-| plugin-archive | tâche `taskTypeArchive` ×7 | 2.0.0 publiée | version explicite |
-| library-archive | tirée par `plugin-archive` 2.0.0 (plage `[1.0.0-SNAPSHOT,1.9.9)`) | 1.0.0 (Java pur, ni javax ni Spring) ; v8 2.0.0 seulement en SNAPSHOT | version 1.0.0 explicite |
+| plugin-archive | tâche `taskTypeArchive` ×7 | 2.0.0 publiée | **inutile** : la tâche est intégrée à `plugin-workflow` 7 |
+| library-archive | tirée par `plugin-archive` 2.0.0 (plage `[1.0.0-SNAPSHOT,1.9.9)`) | 1.0.0 (Java pur, ni javax ni Spring) ; v8 2.0.0 seulement en SNAPSHOT | inutile, comme `plugin-archive` |
 | plugin-carto | tables `carto_*` remplies | 2.0.0 publiée, commenté dans le BOM | version explicite (D4) |
 | module-genericattributes-cartography | type d'entrée `entryTypeCartography` | 2.0.0 publiée, commenté dans le BOM | version explicite (D4) |
 | module-forms-cartography | présumé (va avec les précédents), à confirmer | 2.0.0 publiée, commenté dans le BOM | version explicite (D4) |
@@ -296,13 +296,15 @@ dans la même demande que pour les thèmes.
   sert aux 3 applis. Deux options : le migrer (contribution à lutece-platform), ou trouver une autre
   solution BO compatible avec la v8. **Bloquant.**
 - **D2 – `module-workflow-forms-carto-unittree`** : pas de v8, et il est utilisé par Particip'EZ (5 tâches).
-  Le migrer, ou bien revoir le workflow Particip'EZ sans cette tâche. **Bloquant pour Particip'EZ.**
+  **Tranchée le 23/12/2026** : migré en v8 (LUT-36353, PR ouverte), version construite en local en attendant.
 - **D3 – Captcha** : `module-captcha-jcaptcha` n'a pas de v8. Le BOM propose
   `module-captcha-captchetat`, qui dépend d'un service de l'État avec identifiants. Option à étudier :
   `plugin-captcha` seul, ou pas de captcha en démo.
 - **D4 – Cartographie** : les modules existent en 2.0.0 mais sont commentés dans le BOM et les starters.
   Faut-il les garder avec une version fixée (en vérifiant qu'ils démarrent avec le core du BOM), ou attendre
-  leur retour dans le BOM ?
+  leur retour dans le BOM ? **Tranchée le 23/12/2026** : versions fixées dans le pom. `plugin-carto` reste en 2.0.0
+  (la 2.0.1 demande un core 8.1), `module-cartography-solr` et `module-forms-cartography` en 2.0.1-SNAPSHOT construites
+  en local. Voir [ETUDE-CARTO.md](ETUDE-CARTO.md).
 - **D5 – Calendrier** : tranchée (voir §1).
 - **D6 – ServiceEZ** : qui construit son paramétrage et ses données de démo ?
 - **D7 – Mentions de Paris dans le thème v8** (`theme-citelibre`, `develop_core8`) : à poser au point

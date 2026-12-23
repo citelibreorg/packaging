@@ -3,9 +3,9 @@
 Procédure pour passer un site CiteLibre en production (RendezVous, ServiceEZ, Particip'EZ) de
 l'image v7 (2.0.x, Tomcat) à l'image v8 (3.0.x, Open Liberty) **en gardant sa base**.
 
-Testée le 12/12/2026 sur le dump de démo RendezVous (voir le journal du même jour). Le script de
-l'étape 1 a été vérifié sur les webapps v7 des trois applications ; la reprise elle-même n'a pas encore
-été jouée sur ServiceEZ ni sur Particip'EZ.
+Testée le 12/12/2026 sur le dump de démo RendezVous et le 23/12/2026 sur celui de Particip'EZ (voir le
+journal). Le script de l'étape 1 a été vérifié sur les webapps v7 des trois applications ; la reprise
+elle-même n'a pas encore été jouée sur ServiceEZ.
 
 ## Pourquoi une procédure
 
@@ -32,6 +32,11 @@ démarrage suivant, plugin-liquibase joue les scripts dont la version cible dép
   puis `UPDATE workflow_resource_workflow SET lock_date = NULL;`.
 - **Versions v7** : les relever sur le site v7 **avant** de le remplacer (étape 1). Elles ne sont
   écrites nulle part dans la base.
+
+- **Tables MyISAM** : les bases créées par Lutece 7 en contiennent (244 tables sur 257 dans le dump de
+  Particip'EZ). Les convertir en InnoDB avant le premier démarrage en v8, application arrêtée : les scripts v8
+  créent des clés étrangères, impossibles vers une table MyISAM. Cette requête liste les commandes à lancer :
+  ``SELECT CONCAT('ALTER TABLE `', table_name, '` ENGINE=InnoDB;') FROM information_schema.tables WHERE table_schema = DATABASE() AND engine = 'MyISAM';``
 
 ## Procédure
 
@@ -103,7 +108,11 @@ Un démarrage suivant ne rejoue rien.
 
 ## Points à vérifier par application
 
-- **ServiceEZ, Particip'EZ** : procédure non testée. Le SQL généré à l'étape 1 s'adapte aux plugins
+- **Particip'EZ** : testée, 126 changesets sans erreur. Au premier démarrage (étape 2), le FO répond en erreur
+  500 : c'est attendu, le schéma n'est pas encore à jour. Centrer ensuite la carte : la v7 forçait Accra dans un
+  gabarit surchargé, supprimé en v8, et le modèle de carte vaut (0, 0) :
+  `UPDATE carto_map_template SET center_map_x = 5.55602, center_map_y = -0.1969, default_zoom = 13 WHERE id_modele_carte = 1;`
+- **ServiceEZ** : procédure non testée. Le SQL généré à l'étape 1 s'adapte aux plugins
   de chaque application, mais la liste des composants nouveaux en v8 est à relire.
 - **Comptes (RendezVous)** : les comptes BO et FO viennent de Keycloak (OAuth2) ; l'image v8 n'utilise
   plus les tables de mylutece-database.

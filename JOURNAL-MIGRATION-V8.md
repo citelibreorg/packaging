@@ -19,16 +19,16 @@ récentes en haut.
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
 | `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; release Docker Hub v8 à faire |
-| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging` et `demo`, testé le 23/12 ; `ops` à passer en v8 |
+| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Points ouverts
 
-- **Mails de workflow retardés (core v8)** : `MailService` réveille le démon `mailSender` dès la mise en file, parfois
-  avant la validation de la transaction du workflow. Le démon trouve alors une file vide, et le mail attend le prochain
+- **Mails de workflow retardés (core, v7 et v8)** : `MailService` réveille le démon `mailSender` dès la mise en file,
+  parfois avant la validation de la transaction du workflow. Le démon trouve alors une file vide, et le mail attend le prochain
   passage (24 h par défaut) ou le mail suivant. Constaté deux fois sur Particip'EZ. Contourné dans le dump de `demo`
   (démon toutes les 60 s), et dans le dump RendezVous d'`ops`. Sur une base vide, le core insère 24 h en SQL, une
-  variable d'environnement n'y change rien : à régler dans le BO après l'installation (README d'`ops`). Ticket à ouvrir
-  sur le core.
+  variable d'environnement n'y change rien : à régler dans le BO après l'installation (README d'`ops`). Ticket
+  [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362), corrigé pour la v8 seulement ; PR à ouvrir.
 - **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
   le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
   Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :

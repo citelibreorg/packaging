@@ -117,6 +117,20 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Journal
 
+### 2026-12-23 : envoi de photo dans Particip'EZ
+
+Site v8 jetable avec le dump de `demo` et son Keycloak, signalement déposé par requêtes HTTP.
+
+- Photo de 1600 x 1200 : signalement enregistré, fichier stocké identique, affichée en taille réelle à l'agent dans le détail de la réponse.
+- Refusés par le serveur, avec un message : un texte, un faux PNG, une image de plus de 3 Mo, une deuxième photo.
+- La position GPS contenue dans la photo est conservée : l'agent qui la télécharge peut la lire.
+- **Défaut** : deux usagers qui envoient une photo à moins de 2 s d'écart, le second reçoit une erreur 500. Le core limite les envois
+  par adresse IP (`lutece.upload.dosguard.minInterval`), et Liberty donne l'adresse du proxy, la même pour tous.
+  Corrigé : `<remoteIp/>` dans le `httpEndpoint` de `runtime/liberty/server.xml`, commun aux trois applications.
+  Vérifié derrière un vrai nginx : deux machines envoient en même temps, une même machine reste freinée, même si elle annonce
+  une fausse adresse. Reste une limite : des usagers qui partagent une adresse publique (mairie, opérateur mobile) peuvent encore se gêner.
+- Pas testé : la zone de dépôt dans le navigateur, « Post-fix photo » côté agent.
+
 ### 2026-12-23 : déploiement complet d'`ops` avec les dernières corrections
 
 - Alvéole `citelibre` entière sur un minikube jetable : 80 s, trois applications démarrées, 284 changesets sans échec. Cache du

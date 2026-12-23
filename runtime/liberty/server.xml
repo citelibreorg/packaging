@@ -53,7 +53,10 @@
 
     <variable name="http.port" defaultValue="8080"/>
     <variable name="https.port" defaultValue="8443"/>
-    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="${http.port}" httpsPort="${https.port}"/>
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="${http.port}" httpsPort="${https.port}">
+        <!-- address of the client given by the reverse proxy (X-Forwarded-For): Lutece limits the uploads per address -->
+        <remoteIp/>
+    </httpEndpoint>
     <mpTelemetry source="message, trace, ffdc"/>
 
     <applicationManager autoExpand="true"/>

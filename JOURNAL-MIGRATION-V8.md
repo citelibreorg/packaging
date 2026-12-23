@@ -44,6 +44,10 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Points ouverts
 
+- **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
+  Une ville en production doit prévoir un autre fournisseur de tuiles.
+- **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
+  (table `core_admin_security_header`, valeur `strict-origin-when-cross-origin`).
 - **Bouton « S'authentifier » absent après un redémarrage (`module-mylutece-oauth2` v8)** : le mode de connexion ne s'enregistre
   qu'à la première connexion réussie. D'ici là, aucun visiteur ne voit le bouton. La v7 l'enregistrait au démarrage
   (`MyluteceOauth2Plugin.init`), l'appel a disparu dans la v8. Prouvé sur Particip'EZ. Les pages qui exigent un compte mènent
@@ -117,6 +121,16 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Journal
 
+### 2026-12-23 : fond de carte bloqué par OpenStreetMap
+
+- Vu par Loris dans Chrome : « Access blocked » (403). OpenStreetMap exige l'en-tête `Referer`, et le core envoie `Referrer-Policy: no-referrer`.
+- Corrigé avec `strict-origin-when-cross-origin`, qui ne transmet aux autres sites que l'adresse du site, pas la page :
+  - dumps de `demo` (RendezVous, Particip'EZ) et d'`ops` (RendezVous) ;
+  - `init_db_carto_osm.sql` dans `citelibre-participez`, pour une base créée par Liquibase, comme dans `ops`.
+- Adresse des tuiles passée en `https` au même endroit.
+- Vérifié avec le dump de `demo` (Chrome et Firefox : carte affichée) et sur une base vide (script exécuté, bon en-tête).
+- ServiceEZ non modifié : pas de carte utilisée aujourd'hui.
+
 ### 2026-12-23 : envoi de photo dans Particip'EZ
 
 Site v8 jetable avec le dump de `demo` et son Keycloak, signalement déposé par requêtes HTTP.
@@ -129,7 +143,8 @@ Site v8 jetable avec le dump de `demo` et son Keycloak, signalement déposé par
   Corrigé : `<remoteIp/>` dans le `httpEndpoint` de `runtime/liberty/server.xml`, commun aux trois applications.
   Vérifié derrière un vrai nginx : deux machines envoient en même temps, une même machine reste freinée, même si elle annonce
   une fausse adresse. Reste une limite : des usagers qui partagent une adresse publique (mairie, opérateur mobile) peuvent encore se gêner.
-- Pas testé : la zone de dépôt dans le navigateur, « Post-fix photo » côté agent.
+- Zone de dépôt testée par Loris dans Chrome : photo ajoutée avec sa vignette, message quand la limite d'un fichier est atteinte.
+- Pas testé : « Post-fix photo » côté agent.
 
 ### 2026-12-23 : déploiement complet d'`ops` avec les dernières corrections
 

@@ -93,6 +93,14 @@
         <!-- CiteLibre artifacts and versions outside the BOM -->
         <citelibre.theme.version>2.0.0-SNAPSHOT</citelibre.theme.version>
         <plugin.adminauthenticationoauth2.version>2.0.0-SNAPSHOT</plugin.adminauthenticationoauth2.version>
+        <!-- cartography (Particip'EZ), not managed by the BOM. The SNAPSHOTs are built locally until they are published:
+             module-cartography-solr (LUT-33273), module-forms-cartography (LUT-36352),
+             module-workflow-forms-carto-unittree (LUT-36353). plugin-carto stays in 2.0.0: the 2.0.1 needs core 8.1 -->
+        <plugin.carto.version>2.0.0</plugin.carto.version>
+        <module.genericattributes.cartography.version>2.0.0</module.genericattributes.cartography.version>
+        <module.cartography.solr.version>2.0.1-SNAPSHOT</module.cartography.solr.version>
+        <module.forms.cartography.version>2.0.1-SNAPSHOT</module.forms.cartography.version>
+        <module.workflow.forms.carto.unittree.version>2.0.0-SNAPSHOT</module.workflow.forms.carto.unittree.version>
 
         <!-- Image: Open Liberty (Jakarta EE 10), the runtime documented for the Lutece 8 starters -->
         <image.base>icr.io/appcafe/open-liberty:full-java21-openj9-ubi-minimal</image.base>
@@ -469,8 +477,130 @@
             </dependencies>
         </profile>
 
-        <!-- TODO v8: profile participez (forms-starter + editorial plugins from the BOM), see
-             MIGRATION-V8.md section 5. The v7 profile is on the main branch. -->
+        <!-- ************************************ participez profile ************************* -->
+        <profile>
+            <id>participez</id>
+            <properties>
+                <citelibre.packaging.base>citelibre-participez</citelibre.packaging.base>
+                <citelibre.image.base>packaging-participez</citelibre.image.base>
+                <citelibre.packaging.version>2.0.0-beta-01-SNAPSHOT</citelibre.packaging.version>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>fr.paris.lutece.starters</groupId>
+                    <artifactId>forms-starter</artifactId>
+                    <exclusions>
+                        <!-- PDF export: same exclusions as serviceez (LUT-36018) -->
+                        <exclusion>
+                            <groupId>fr.paris.lutece.plugins</groupId>
+                            <artifactId>module-workflow-formstopdf</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>fr.paris.lutece.plugins</groupId>
+                            <artifactId>plugin-htmltopdf</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <!-- Particip'EZ extras, versions from the BOM (MIGRATION-V8.md section 5). plugin-archive is not needed any
+                     more: the archive task is in plugin-workflow 7 -->
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-html</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-blog</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-contact</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-systeminfo</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-seo</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-forms-breadcrumbaccordion</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-forms-solr</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-elasticdata-forms</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-myluteceaccessrules</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-mylutece-cacheuserattribute</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-automaticroleprovider</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-termofservice</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-verifybackurl</artifactId>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <!-- cartography, versions outside the BOM -->
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>plugin-carto</artifactId>
+                    <version>${plugin.carto.version}</version>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-genericattributes-cartography</artifactId>
+                    <version>${module.genericattributes.cartography.version}</version>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-cartography-solr</artifactId>
+                    <version>${module.cartography.solr.version}</version>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-forms-cartography</artifactId>
+                    <version>${module.forms.cartography.version}</version>
+                    <type>lutece-plugin</type>
+                </dependency>
+                <dependency>
+                    <groupId>fr.paris.lutece.plugins</groupId>
+                    <artifactId>module-workflow-forms-carto-unittree</artifactId>
+                    <version>${module.workflow.forms.carto.unittree.version}</version>
+                    <type>lutece-plugin</type>
+                </dependency>
+            </dependencies>
+        </profile>
 
         <!--
         Build the local image citelibre/${citelibre.image.base}:${image.version} (Open Liberty)

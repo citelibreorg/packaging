@@ -44,6 +44,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Points ouverts
 
+- **Particip'EZ : un point placé sur la carte ne remplit pas l'adresse** (vu par Loris). Le module ne le prévoit pas : l'adresse place le point,
+  pas l'inverse. La position est bien enregistrée. À ajouter chez Lutece, avec un service qui trouve une adresse à partir d'une position.
+  À décider avec le choix du service d'adresse ci-dessous.
 - **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
   Une ville en production doit prévoir un autre fournisseur de tuiles.
 - **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
@@ -120,6 +123,19 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : mise en page du thème CiteLibre
+
+- Demande de Loris : rendre le thème plus agréable **sans changer la charte des couleurs**. Police inchangée aussi.
+- Tout est dans `css/_citelibre.css` (`theme-citelibre`), chargé en dernier. Il n'utilise que les variables de couleur du thème.
+- Bandeau plus court avec les immeubles du logo au trait, article d'accueil en colonne lisible, titre et libellés de formulaire lisibles,
+  zone de photo unique, bouton principal plein, pied de page aligné, messages d'erreur en 14 px au lieu de 10.
+- Vérifié en clair : accueil et formulaire de Particip'EZ (erreur, récapitulatif), parcours RendezVous jusqu'à la validation, accueil ServiceEZ.
+  Vérifié aussi en sombre et sur mobile pour l'accueil et un formulaire.
+- Mode sombre : le thème n'y définit pas de couleur principale, les boutons principaux restent en contour. Laissé tel quel.
+- Corrigé au passage : barre de défilement horizontale dans le formulaire de RendezVous,
+  et loupe de la recherche d'adresse, qui était un carré blanc en mode sombre.
+- Ajout d'une photo essayé par Loris dans Chrome avec la nouvelle zone : fonctionne.
 
 ### 2026-12-23 : fond de carte bloqué par OpenStreetMap
 

@@ -23,7 +23,7 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 23/12/2026 : les dix PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
+État relevé le 23/12/2026 : les onze PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ récentes en haut.
 | `module-cartography-solr` | infobulles : une requête Solr par couche | [LUT-36365](https://dev.lutece.paris.fr/bugtracker/issues/36365) | [#15](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/15) | 23/12 | In Review |
 | `module-cartography-solr` | carte sans jQuery : recherche d'adresse, messages, bouton | [LUT-36366](https://dev.lutece.paris.fr/bugtracker/issues/36366) | [#16](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/16) | 23/12 | In Review |
 | `module-mylutece-oauth2` | bouton de connexion absent après un redémarrage | [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368) | [#11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) | 23/12 | In Review |
+| `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « To be tested »), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -112,7 +113,10 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   Garder le contournement MariaDB tant que le BOM n'embarque pas une version corrigée.
 - **module-elasticdata-appointment v8** : les trois DataSources n'ont plus de réglage `fullIndexingDaemon` (v7 : `true` dans la surcharge
   Spring). Conséquence vérifiée le 23/12 : rien ne part vers Elasticsearch tant qu'un agent ne lance pas « Indexation complète ». Toujours
-  absent de la branche `develop` du module. Ticket et PR à faire.
+  absent de la branche `develop` du module. Correctif prêt et prouvé
+  sur un site séparé (39, 46 et 3 182 documents envoyés au démarrage) : [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374),
+  [PR #9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) ouverte. Une fois publié, mettre les trois réglages à `true`
+  dans `elasticdata-appointment.properties` de RendezVous.
 - **`js/util/actb`** (RendezVous, ServiceEZ) : aucun usage trouvé dans le core v8 ni dans les sources de
   référence ; gardé pour l'instant.
 - **Non testé sur un site qui tourne** :
@@ -126,11 +130,12 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ### 2026-12-23 : documentation utilisateur dans un conteneur optionnel
 
-- Demande de Loris : une doc pour les utilisateurs, déployée au choix. Nouveau dossier `citelibre-user-guide` : cinq pages (rendez-vous,
-  signalements, démarches, espace agent), captures prises sur la démo, image nginx sans droits root (`citelibre/user-guide`), servie sur `/aide/`.
-- `demo` : option `--user-guide` des lanceurs, carte sur le portail si le conteneur répond. `ops` : alveolus `citelibre-user-guide`, hors de `citelibre`.
-- Vérifié : pages en clair, sombre et mobile, liens, aucun appel externe, applications intactes quand la doc est arrêtée,
-  descripteurs `ops` générés. Pas testé : déploiement sur un cluster, `citelibre.ps1`.
+- Demande de Loris : une doc pour les utilisateurs, déployée au choix, dans son propre dépôt : [citelibreorg/doc](https://github.com/citelibreorg/doc).
+- Cinq pages HTML (rendez-vous, signalements, démarches, espace agent), captures prises sur la démo, image nginx sans droits root,
+  servie sur `/aide/`. Scripts : aperçu, construction, démo, Kubernetes.
+- Dans `demo`, le httpd garde le chemin `/aide` et la carte du portail, affichée seulement si la doc répond.
+- Vérifié : pages en clair, sombre et mobile, liens, aucun appel externe, ajout et retrait dans la démo, déploiement et retrait sur un
+  minikube jetable (règles de sécurité `restricted`).
 
 ### 2026-12-23 : Elasticsearch et Kibana dans `demo`
 
@@ -805,7 +810,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Suivre les dix PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Suivre les onze PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

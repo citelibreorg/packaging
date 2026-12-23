@@ -119,7 +119,10 @@ rendez-vous passe de 79 à 16 ms, et de 1 030 à 5 `SELECT`. Le dump v7 de Rende
 1. **Activer le cache du datastore** : fait dans les dumps v8 le 23/12. Un réglage changé directement en SQL n'est vu
    qu'après un redémarrage ou un vidage du cache dans le BO. Avec plusieurs instances, ce cache n'est pas partagé dans nos
    images : à traiter avant de dépasser une instance par application (valeur par défaut d'`ops`).
-2. **Bulles chargées au clic**, ou construites avec le document Solr déjà lu : supprime la cause 1.
+2. **Bulles chargées au clic**, ou construites avec une seule requête : supprime la cause 1.
+   Corrigé en v8 par une requête par couche (LUT-36365,
+   [PR #15](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/15) ouverte) : 1 000 points et
+   3 signets en 0,3 s au lieu de 7,1 s.
 3. **Indexer le seul objet créé** : supprime la cause 6. Corrigé en v8 (LUT-36363,
    [PR #14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) ouverte).
 4. **GeoJSON chargé par la carte** selon la zone affichée, au lieu d'être écrit dans la page : utile à partir de

@@ -92,6 +92,19 @@ Redémarrer l'application. Les scripts d'upgrade sont joués : sur la démo Rend
 (core 7.1.8 → 8.0.2, appointment, workflow, genericattributes, solr, profiles, mydashboard…), sans
 erreur. Surveiller les logs : une erreur Liquibase arrête le démarrage.
 
+Compléter les droits, que les scripts d'upgrade ne donnent pas (sans le premier, le BO refuse l'accès au détail des
+réponses des formulaires) :
+
+```sql
+-- droit global du super administrateur, présent dans une base v8 neuve
+INSERT INTO core_admin_role_resource (role_key, resource_type, resource_id, permission)
+  SELECT 'super_admin', '*', '*', '*' FROM DUAL
+  WHERE NOT EXISTS (SELECT 1 FROM core_admin_role_resource WHERE role_key = 'super_admin' AND resource_type = '*');
+-- nouveaux droits v8, à donner aux administrateurs du site (ici admin@citelibre.org)
+INSERT IGNORE INTO core_user_right (id_right, id_user)
+  SELECT r.id_right, u.id_user FROM core_admin_right r, core_admin_user u WHERE u.access_code = 'admin@citelibre.org';
+```
+
 Vérifier ensuite :
 
 - `/health` à `UP` ;

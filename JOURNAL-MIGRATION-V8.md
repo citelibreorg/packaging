@@ -19,10 +19,14 @@ récentes en haut.
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ ServiceEZ et RendezVous testés avec la plateforme `demo`, poussés (`8c5cd5d`) ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ ServiceEZ et RendezVous (dump v8) adaptés et testés, poussés (`83d3f6c`) |
 | `ops` | `ops` / `migration-v8` | 🟡 RendezVous et ServiceEZ en v8, Particip'EZ en v7, images locales ; testé sur un minikube jetable ; release Docker Hub v8 à faire |
-| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ : image v8 et reprise de la base v7 testées le 23/12, reste `demo` et la connexion Keycloak ; `ops` à passer en v8 |
+| RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging` et `demo`, testé le 23/12 ; `ops` à passer en v8 |
 
 ## Points ouverts
 
+- **Mails de workflow retardés (core v8)** : `MailService` réveille le démon `mailSender` dès la mise en file, parfois
+  avant la validation de la transaction du workflow. Le démon trouve alors une file vide, et le mail attend le prochain
+  passage (24 h par défaut) ou le mail suivant. Constaté deux fois sur Particip'EZ. Contourné dans le dump de `demo`
+  (démon toutes les 60 s) ; à régler aussi dans `ops`, et ticket à ouvrir sur le core.
 - **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
   le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
   Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :
@@ -62,6 +66,18 @@ récentes en haut.
 
 ## Journal
 
+### 2026-12-23 : Particip'EZ en v8 dans `demo`
+
+- Image `2.0.0-beta-01-SNAPSHOT`, variables et compose alignés sur RendezVous. `sql/00-init.sql` est la base v7 reprise en
+  v8 (images en hexadécimal), avec les droits v8, la carte centrée sur Accra et le démon de mail à 60 s.
+  `01-auth-database.sql` et `02-auth-keycloak.sql` supprimés.
+- Lanceurs `citelibre.sh` et `citelibre.ps1` : `--lite` garde Solr pour Particip'EZ (zones de la carte).
+- `packaging` corrigé : le BO utilisait le serveur Keycloak des usagers. Conf OAuth2 BO alignée sur RendezVous.
+- Tests avec `./citelibre.sh start participez --lite` : connexion FO (nom, prénom et e-mail préremplis), demande envoyée,
+  unité affectée, accusé de réception dans Mailpit, passage automatique à l'état suivant ; connexion BO, 12 écrans sans
+  erreur, demande traitée par un agent et mail de clôture. Tout a été supprimé ensuite.
+- Pas testé : `citelibre.ps1`, Elasticsearch et Kibana, envoi de photo, déconnexion.
+
 ### 2026-12-23 : Particip'EZ en v8 (`packaging`)
 
 - Profil `participez` : `forms-starter`, 13 extras du BOM, modules carto en versions fixées. Core du BOM
@@ -78,7 +94,7 @@ récentes en haut.
   - reprise du dump v7 : 126 changesets, aucun échec, rien de rejoué au redémarrage, données gardées ;
   - formulaire réel avec le workflow complet : 20 zones sur 20 affectées à la bonne unité, et parcours fait au
     navigateur (point placé sur la carte, récapitulatif, envoi).
-- Pas testé : connexions Keycloak BO et FO, champs du compte usager (retirés pour le test), mails, Elasticsearch.
+- Pas testé à ce stade : Keycloak, champs du compte usager, mails (voir l'entrée `demo` du même jour), Elasticsearch.
 - Constats :
   - hors de toute zone, l'usager a une erreur 500 (tâche d'affectation d'unité suivante) ;
   - la carte v8 utilise encore jQuery, absent du core v8 : recherche d'adresse et bouton de réduction inactifs (la v7

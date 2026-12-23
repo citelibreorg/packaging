@@ -114,6 +114,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 - Alertes, notifications et badges avaient un contraste de 1,0 à 1,1 en thème sombre, dont la confirmation d'envoi d'un
   formulaire. Fonds foncés et accents plus clairs : 5,9 au minimum (seuil : 4,5). Statuts et étiquettes de recherche aussi.
 - Vérifié sur une page d'essai et sur deux vraies pages de Particip'EZ. Le thème clair n'est pas modifié.
+- Images de RendezVous et ServiceEZ reconstruites avec ce thème et ouvertes en sombre. Trouvé et corrigé sur le calendrier de
+  RendezVous : texte presque noir sur les badges verts et bleus (3,4), blanc maintenant (4,5).
 - À décider : en thème **clair**, titres d'alertes, statuts et badge principal sont entre 2,9 et 4,3, sous le seuil
   d'accessibilité. Cela touche aux couleurs de la charte.
 

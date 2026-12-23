@@ -23,7 +23,7 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 23/12/2026 : les neuf PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
+État relevé le 23/12/2026 : les dix PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -36,12 +36,20 @@ récentes en haut.
 | `module-cartography-solr` | page carte : indexation du seul objet créé | [LUT-36363](https://dev.lutece.paris.fr/bugtracker/issues/36363) | [#14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) | 23/12 | In Review |
 | `module-cartography-solr` | infobulles : une requête Solr par couche | [LUT-36365](https://dev.lutece.paris.fr/bugtracker/issues/36365) | [#15](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/15) | 23/12 | In Review |
 | `module-cartography-solr` | carte sans jQuery : recherche d'adresse, messages, bouton | [LUT-36366](https://dev.lutece.paris.fr/bugtracker/issues/36366) | [#16](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/16) | 23/12 | In Review |
+| `module-mylutece-oauth2` | bouton de connexion absent après un redémarrage | [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368) | [#11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) | 23/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « To be tested »), `module-workflow-formstopdf` 2.1.0-beta-02 et
 `plugin-liquibase` 2.0.3-beta-02 ([LUT-36018](https://dev.lutece.paris.fr/bugtracker/issues/36018) fermé).
 
 ## Points ouverts
+
+- **Bouton « S'authentifier » absent après un redémarrage (`module-mylutece-oauth2` v8)** : le mode de connexion ne s'enregistre
+  qu'à la première connexion réussie. D'ici là, aucun visiteur ne voit le bouton. La v7 l'enregistrait au démarrage
+  (`MyluteceOauth2Plugin.init`), l'appel a disparu dans la v8. Prouvé sur Particip'EZ. Les pages qui exigent un compte mènent
+  toujours à Keycloak. Dans RendezVous, le cache de pages peut en plus garder l'accueil sans bouton.
+  Corrigé et prouvé sur un site : [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368),
+  [PR #11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) ouverte. À avoir avant la production.
 
 - **À aborder au prochain point : recherche d'adresse de Particip'EZ hors de France.** La carte propose de chercher une
   adresse. Le service configuré est l'annuaire français (`api-adresse.data.gouv.fr`) : il ne trouve rien à Accra (Ghana),
@@ -108,6 +116,17 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : déploiement complet d'`ops` avec les dernières corrections
+
+- Alvéole `citelibre` entière sur un minikube jetable : 80 s, trois applications démarrées, 284 changesets sans échec. Cache du
+  datastore, thème sombre, index Solr et correctifs de la carte présents.
+- Usager (`citelibre_frontoffice`) : connexion, retour à l'accueil, passage entre les trois applications sans nouvelle
+  connexion, déconnexion partout. La première page après la déconnexion affiche encore le nom de l'usager, pas les suivantes.
+- Agent (`citelibre_backoffice`) : connexion au BO de RendezVous, puis des deux autres sans nouvelle saisie.
+- Trouvé : bouton de connexion absent après un redémarrage (voir les points ouverts).
+- Toujours pas de serveur de mail : `mailpit` est introuvable dans `ops`.
+- Le cluster ne démarrait pas au début : limite `fs.inotify.max_user_instances` atteinte. Ajouté au README d'`ops`.
 
 ### 2026-12-23 : thème sombre lisible (`theme-citelibre`, `develop_core8`)
 
@@ -716,7 +735,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Suivre les neuf PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Suivre les dix PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

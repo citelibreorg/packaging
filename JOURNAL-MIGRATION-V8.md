@@ -31,7 +31,7 @@ récentes en haut.
 | `module-forms-cartography` | installation sur base vide | [LUT-36352](https://dev.lutece.paris.fr/bugtracker/issues/36352) | [#5](https://github.com/lutece-platform/lutece-form-module-forms-cartography/pull/5) | 23/12 | In Review |
 | `plugin-carto` | indexation Solr | [LUT-36351](https://dev.lutece.paris.fr/bugtracker/issues/36351) | [#12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) | 23/12 | In Review |
 | `module-workflow-forms-carto-unittree` | migration v8 | [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353) | [#1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) | 23/12 | In Progress (pas de statut de revue dans ce projet) |
-| `plugin-adminauthenticationoauth2` | migration v8 | [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361) | [#4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) | 11/12 | In Progress (pas de statut de revue dans ce projet) |
+| `plugin-adminauthenticationoauth2` | migration v8 | [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), lié à [LUT-29257](https://dev.lutece.paris.fr/bugtracker/issues/29257) | [#4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) | 11/12 | In Progress (pas de statut de revue dans ce projet) |
 | `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | Recorded, à passer en revue |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
@@ -85,6 +85,15 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-23 : mesures de performance de la carte
+
+- Mesures sur Particip'EZ v8, banc jetable supprimé ensuite. Résultats et priorités dans [ETUDE-CARTO.md](ETUDE-CARTO.md).
+- Première cause de lenteur, hors carte : le cache du datastore est désactivé dans les dumps de RendezVous et de
+  Particip'EZ. L'activer divise le temps des pages par 4 à 5. Activé dans les trois dumps v8 (`demo`, `ops`), testé sur les
+  deux applications. À vérifier chez le client.
+- Pour la carte : les bulles à signets (2 requêtes Solr par signet et par point) et la réindexation complète à chaque
+  objet créé.
 
 ### 2026-12-23 : Particip'EZ, demandes hors zone
 
@@ -657,4 +666,4 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées
    (LUT-36018 fermé : formstopdf 2.1.0-beta-02, liquibase 2.0.3-beta-02 ou plus).
-5. Particip'EZ : étude de performance de la carte.
+5. Carte : vérifier le cache du datastore chez le client, puis chiffrer les priorités de [ETUDE-CARTO.md](ETUDE-CARTO.md).

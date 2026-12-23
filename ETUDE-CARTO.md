@@ -3,7 +3,7 @@
 Suite de D2 et D4 ([MIGRATION-V8.md](MIGRATION-V8.md) §9). Document de travail, commencé le 23/12/2026.
 Le client signale (14/12) des lenteurs dans les modules de cartographie, à améliorer et à migrer en v8.
 
-**État : lecture du code et un premier relevé, pas encore de mesure de temps.** Les écrans lents vus par le client restent à préciser.
+**État : causes mesurées côté serveur le 23/12.** Les écrans lents et les volumes du client restent à préciser.
 
 ## Modules
 
@@ -62,24 +62,71 @@ Trouvés le 23/12 en montant un site v8 sur une base vide (BOM 8.0.0-beta-04). C
 | `plugin-carto` | livre son propre `search-solr.properties` | écrase celui de `plugin-solr`, indexation en erreur | LUT-36351, [PR #12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) ouverte |
 | `module-cartography-solr` | `httpclient` 4.5.13 | refusé par l'enforcer du pom v8 | dépendance retirée (LUT-31568), non publié |
 
-## Premier relevé
+## Mesures du 23/12/2026
 
-Site v8, carte de Particip'EZ (21 couches, 20 zones, infobulles vides) : environ **61 requêtes Solr par demande envoyée**,
-soit 21 pour afficher le formulaire, 21 pour le récapitulatif et 20 pour la tâche de workflow. Chaque affichage écrit aussi
-20 erreurs `icon API: Provider 'Coordonnees' not found` dans les logs.
+Particip'EZ v8 (données de `demo`) sur un banc jetable : application 4 CPU, MariaDB 10.6 et Solr 9.1.1 à 2 CPU chacun, sur
+un poste de développement. Temps côté serveur, médiane de 2 à 10 appels. Les écarts comptent plus que les valeurs.
 
-## Pistes, à chiffrer après mesure
+### Constat principal : le cache du datastore est désactivé
 
-- Un point d'entrée REST qui renvoie du GeoJSON par couche et par zone affichée ; infobulle chargée au clic.
-- Regrouper les requêtes Solr (une seule pour toutes les couches) et sortir les requêtes SQL des boucles.
-- Indexation du seul point créé, au lieu de tout le site.
-- Tâche de workflow : une seule recherche des zones, avec les polygones en cache.
+`core.cache.status.DatastoreCacheService.enabled` vaut `0` dans les dumps. Chaque réglage du site, surtout ceux du
+thème, est alors relu en base à chaque utilisation : 98 % des requêtes SQL, sur **toutes** les pages, avec ou sans carte.
 
-Premiers gains probables, sans changer l'interface : causes 1, 3 et 6.
+| Page (20 zones, aucun point) | Cache à 0 | Cache à 1 |
+| --- | --- | --- |
+| Accueil, sans carte | 210 ms, 2 970 `SELECT` | 38 ms, 41 `SELECT` |
+| Formulaire avec la carte | 451 ms, 5 390 `SELECT` | 72 à 124 ms, 106 `SELECT` |
+| Envoi d'une demande | 393 ms | 164 à 219 ms |
+| Accueil, 10 usagers en même temps | 13 pages/s | 108 pages/s |
+| Formulaire, 10 usagers en même temps | 7 pages/s | 37 pages/s |
+
+Le core v8 active ce cache sur une base neuve, mais son script de migration garde la valeur d'une base existante. Les dumps v8
+de RendezVous et Particip'EZ (`demo`) et de RendezVous (`ops`) étaient à `0` : corrigé le 23/12. Sur RendezVous, la page des
+rendez-vous passe de 79 à 16 ms, et de 1 030 à 5 `SELECT`. Le dump v7 de RendezVous est encore à `0`. À vérifier chez le client :
+`SELECT entity_value FROM core_datastore WHERE entity_key = 'core.cache.status.DatastoreCacheService.enabled';`
+
+### La carte, cache du datastore actif
+
+| Cas | Temps | Requêtes Solr | `SELECT` | Page |
+| --- | --- | --- | --- | --- |
+| 20 zones, aucun point | 72 à 124 ms | 21 | 106 | 182 Ko |
+| 100 points, bulle vide | 121 ms | 21 | 206 | 279 Ko |
+| 100 points, bulle à 3 signets | **1 016 ms** | **621** | 515 | 280 Ko |
+| 1 000 points, bulle vide | 207 ms | 21 | 1 107 | **1 148 Ko** |
+| 1 000 points, bulle à 1 signet | **2 350 ms** | **2 021** | 2 130 | 1 149 Ko |
+| 200 zones, aucun point | 268 ms | 201 | 827 | 692 Ko |
+
+| Traitement | 20 zones | 200 zones |
+| --- | --- | --- |
+| Envoi d'une demande | 164 ms | 258 ms |
+| Requêtes Solr du parcours complet | 62 | 602 |
+
+| Création d'un objet depuis la page carte | 20 objets | 1 000 | 5 000 |
+| --- | --- | --- | --- |
+| Temps (réindexation complète comprise) | 0,3 s | 1,2 s | 4,2 s |
+
+### Lecture
+
+- **Cause 1 confirmée, la plus coûteuse de la carte** : deux requêtes Solr par signet et par point.
+- **Cause 6 confirmée** : le temps augmente avec le nombre total d'objets.
+- **Cause 4 confirmée** : environ 1 Ko de page par point.
+- **Causes 2, 3 et 7 réelles mais secondaires** : 200 zones n'ajoutent que 0,1 à 0,2 s. Solr répond vite, sur la même machine ; avec un
+  réseau plus lent, le nombre de requêtes pèserait davantage.
+- **Non mesuré** : le temps d'affichage dans le navigateur (cause 5), la v7, les données réelles du client.
+
+## Priorités proposées
+
+1. **Activer le cache du datastore** : fait dans les dumps v8 le 23/12. Un réglage changé directement en SQL n'est vu
+   qu'après un redémarrage ou un vidage du cache dans le BO. Avec plusieurs instances, ce cache n'est pas partagé dans nos
+   images : à traiter avant de dépasser une instance par application (valeur par défaut d'`ops`).
+2. **Bulles chargées au clic**, ou construites avec le document Solr déjà lu : supprime la cause 1.
+3. **Indexer le seul objet créé** : supprime la cause 6.
+4. **GeoJSON chargé par la carte** selon la zone affichée, au lieu d'être écrit dans la page : utile à partir de
+   quelques centaines de points.
+5. Regrouper les requêtes Solr et SQL (causes 2, 3 et 7) : seulement si le client a beaucoup de couches ou de zones.
 
 ## Suite
 
-1. Loris : écrans et traitements lents selon le client, nombre de points, de couches et de signets par infobulle.
-2. Banc de mesure sur Particip'EZ v7 (dump de démo grossi) : temps serveur, nombre de requêtes Solr et SQL, poids de
-   la page, temps d'affichage.
-3. Chiffrage module par module (amélioration et migration), puis note pour le client.
+1. Loris : valeur du cache chez le client, puis écrans lents, nombre de points, de couches et de signets par bulle.
+2. Selon la réponse, mesure du navigateur et de la v7 avec ces volumes.
+3. Chiffrage des priorités 2 à 4, puis note pour le client.

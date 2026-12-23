@@ -129,6 +129,9 @@ Un démarrage suivant ne rejoue rien.
   refusée et l'usager a une erreur 500 (LUT-36138). Avant l'ouverture au public, ajouter une unité par défaut dans le BO :
   tâche d'affectation automatique de l'action d'arrivée, une règle par type de problème vers l'unité voulue, **après**
   toutes les règles existantes (la première règle qui correspond l'emporte). Exemple : dump de `demo`.
+- **Cache du datastore (toutes les applications)** : l'upgrade garde la valeur de la base v7. S'il est désactivé, chaque
+  page fait des milliers de requêtes SQL. Avant un démarrage :
+  `UPDATE core_datastore SET entity_value = '1' WHERE entity_key = 'core.cache.status.DatastoreCacheService.enabled';`
 - **ServiceEZ** : procédure non testée. Le SQL généré à l'étape 1 s'adapte aux plugins
   de chaque application, mais la liste des composants nouveaux en v8 est à relire.
 - **Comptes (RendezVous)** : les comptes BO et FO viennent de Keycloak (OAuth2) ; l'image v8 n'utilise

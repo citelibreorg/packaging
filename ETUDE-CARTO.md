@@ -120,7 +120,8 @@ rendez-vous passe de 79 à 16 ms, et de 1 030 à 5 `SELECT`. Le dump v7 de Rende
    qu'après un redémarrage ou un vidage du cache dans le BO. Avec plusieurs instances, ce cache n'est pas partagé dans nos
    images : à traiter avant de dépasser une instance par application (valeur par défaut d'`ops`).
 2. **Bulles chargées au clic**, ou construites avec le document Solr déjà lu : supprime la cause 1.
-3. **Indexer le seul objet créé** : supprime la cause 6.
+3. **Indexer le seul objet créé** : supprime la cause 6. Corrigé en v8 (LUT-36363,
+   [PR #14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) ouverte).
 4. **GeoJSON chargé par la carte** selon la zone affichée, au lieu d'être écrit dans la page : utile à partir de
    quelques centaines de points.
 5. Regrouper les requêtes Solr et SQL (causes 2, 3 et 7) : seulement si le client a beaucoup de couches ou de zones.

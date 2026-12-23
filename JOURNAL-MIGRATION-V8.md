@@ -23,7 +23,7 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 23/12/2026 : les six PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
+État relevé le 23/12/2026 : les sept PR vers `develop` sont ouvertes, sans conflit et sans retour de relecture.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -32,7 +32,8 @@ récentes en haut.
 | `plugin-carto` | indexation Solr | [LUT-36351](https://dev.lutece.paris.fr/bugtracker/issues/36351) | [#12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) | 23/12 | In Review |
 | `module-workflow-forms-carto-unittree` | migration v8 | [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353) | [#1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) | 23/12 | In Progress (pas de statut de revue dans ce projet) |
 | `plugin-adminauthenticationoauth2` | migration v8 | [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), lié à [LUT-29257](https://dev.lutece.paris.fr/bugtracker/issues/29257) | [#4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) | 11/12 | In Progress (pas de statut de revue dans ce projet) |
-| `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | Recorded, à passer en revue |
+| `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | In Review |
+| `module-cartography-solr` | page carte : indexation du seul objet créé | [LUT-36363](https://dev.lutece.paris.fr/bugtracker/issues/36363) | [#14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) | 23/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « To be tested »), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -144,7 +145,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 - Profil `participez` : `forms-starter`, 13 extras du BOM, modules carto en versions fixées. Core du BOM
   (8.0.2-beta-05). Image `packaging-participez:2.0.0-beta-01-SNAPSHOT`. `plugin-archive` n'est plus nécessaire.
-- Avant de construire, installer en local (`mvn install`) : `module-cartography-solr` (`develop`),
+- Avant de construire, installer en local (`mvn install`) : `module-cartography-solr` (branche
+  `LUT-36363-map-page-index-created-object` du fork, depuis le 23/12 au soir ; `develop` avant),
   `module-forms-cartography` (branche `LUT-36352-sql-runafter` du fork) et `module-workflow-forms-carto-unittree`
   (`migration-v8` du fork), en plus du thème et de `plugin-adminauthenticationoauth2`.
 - Conf reprise de ServiceEZ, avec trois différences : `conf/plugins/search-solr.properties` complet (contourne
@@ -661,7 +663,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Suivre les six PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Suivre les sept PR (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

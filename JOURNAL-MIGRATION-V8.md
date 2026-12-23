@@ -43,6 +43,26 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Points ouverts
 
+- **À aborder au prochain point : recherche d'adresse de Particip'EZ hors de France.** La carte propose de chercher une
+  adresse. Le service configuré est l'annuaire français (`api-adresse.data.gouv.fr`) : il ne trouve rien à Accra (Ghana),
+  la ville des données de démo. Une ville française n'est pas concernée, et l'usager peut toujours placer son point.
+  - **À décider** : garder le champ, le masquer (comme en v7) ou choisir un autre service. Pour quelle ville, avec quel budget ?
+  - **Pistes**, regardées le 23/12/2026 :
+
+    | Service | Couvre Accra | Pour | Contre |
+    |---|---|---|---|
+    | [Photon](https://github.com/komoot/photon), service public de Komoot | oui, 5 recherches sur 5 | gratuit, sans clé, données OpenStreetMap | sans garantie, ralenti en cas d'usage intensif |
+    | Photon hébergé par nous | oui, mêmes données | les recherches des usagers restent chez nous | un serveur de plus à exploiter (Java 21) ; extrait du Ghana léger (30 Mo) mais daté de juillet 2025 |
+    | [Geoapify](https://www.geoapify.com/pricing) | non essayé | 3 000 requêtes par jour gratuites, usage commercial permis | clé visible dans la page, mention obligatoire, conservation des positions à vérifier |
+    | [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) public | - | - | **écarté** : interdit la recherche pendant la saisie |
+    | Google Places | - | - | **écarté** : [ses règles](https://developers.google.com/maps/documentation/geocoding/policies) limitent la conservation des positions à 30 jours et interdisent de tester si un point est dans une zone |
+    | [GhanaPostGPS](https://ghanapostgps.com/) (adresses officielles du Ghana) | - | adresses connues des habitants | pas d'API publique documentée trouvée, à demander à Ghana Post |
+
+  - **Avis** : Photon public pour la démo, Photon hébergé par nous pour une ville en production.
+  - **Travail à prévoir** : `module-address-autocomplete` ne lit que trois formats (annuaire français et deux services de
+    Paris). Il faudra lui ajouter celui de Photon, donc une PR chez Lutece.
+  - **Données personnelles** : le texte saisi par l'usager part chez le service choisi. À mentionner aux usagers.
+
 - **Mails de workflow retardés (core, v7 et v8)** : `MailService` réveille le démon `mailSender` dès la mise en file,
   parfois avant la validation de la transaction du workflow. Le démon trouve alors une file vide, et le mail attend le prochain
   passage (24 h par défaut) ou le mail suivant. Constaté deux fois sur Particip'EZ. Contourné dans le dump de `demo`

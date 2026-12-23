@@ -109,6 +109,14 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
 
 ## Journal
 
+### 2026-12-23 : thème sombre lisible (`theme-citelibre`, `develop_core8`)
+
+- Alertes, notifications et badges avaient un contraste de 1,0 à 1,1 en thème sombre, dont la confirmation d'envoi d'un
+  formulaire. Fonds foncés et accents plus clairs : 5,9 au minimum (seuil : 4,5). Statuts et étiquettes de recherche aussi.
+- Vérifié sur une page d'essai et sur deux vraies pages de Particip'EZ. Le thème clair n'est pas modifié.
+- À décider : en thème **clair**, titres d'alertes, statuts et badge principal sont entre 2,9 et 4,3, sous le seuil
+  d'accessibilité. Cela touche aux couleurs de la charte.
+
 ### 2026-12-23 : recherche d'adresse de la carte
 
 - `module-cartography-solr`, LUT-36366, PR #16 : la recherche d'adresse, les messages d'erreur et le bouton de la carte
@@ -117,7 +125,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   française. À choisir le jour où une ville hors de France utilisera Particip'EZ.
 - L'image Particip'EZ se construit avec les PR #14, #15 et #16 réunies. Tests rejoués sur un site jetable : bulles, page
   carte, recherche d'adresse au navigateur, 20 demandes sur 20 bien affectées, plus aucun fichier en 404.
-- À corriger dans `theme-citelibre` : en thème sombre, les alertes sont illisibles (texte blanc sur fond clair).
+- Trouvé en passant : en thème sombre, les alertes de `theme-citelibre` étaient illisibles (texte blanc sur fond clair).
+  Corrigé le même jour, voir l'entrée suivante.
 
 ### 2026-12-23 : infobulles de la carte
 

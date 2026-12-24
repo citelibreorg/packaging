@@ -11,14 +11,15 @@ récentes en haut.
 | Plan de migration et journal | `packaging` / `migration-v8` | ✅ rédigés, poussés (`2c88fdf`) |
 | `library-theme-citelibre` | `develop` | ✅ correctifs v7 poussés (`bf26315`) |
 | `library-theme-citelibre` | `migration-v8` | 🗑️ migrée (`64ff402`) puis **abandonnée en v8** ; branche inutilisée |
-| `theme-citelibre` | `develop_core8` | 🟡 logos d'en-tête et de pied de page corrigés, poussés (`c000ef6`) ; mentions de Paris en attente (D7) ; non publié |
+| `theme-citelibre` | `develop_core8` | 🟡 logos, mode sombre lisible et nouvelle mise en page, poussés (`49e0fab`) ; testé avec les trois applications ; mentions de Paris en attente (D7) ; non publié |
 | Publication du thème | `theme-citelibre` | ✅ branché sur le Nexus pour publier ses artefacts (11/12, info de Loris) ; dépôt Nexus à confirmer |
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK ; poussé sur le fork (`1a74652`), [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) ouverte vers `develop` le 11/12, en attente de revue et de publication |
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ les trois applications testées avec la plateforme `demo`, poussées ; procédure de reprise d'une base v7 poussée (`e288797`) |
-| `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, poussées (`2ffa350`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`81b8468`) ; release Docker Hub v8 à faire |
+| `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`e960aea`) ; release Docker Hub v8 à faire |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, poussée (`472480d`), publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Suivi des PR chez Lutece
@@ -50,6 +51,10 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   À décider avec le choix du service d'adresse ci-dessous.
 - **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
   Une ville en production doit prévoir un autre fournisseur de tuiles.
+- **`ops` : rien à la racine du site**, l'adresse sans chemin répond 404. La page d'accueil de `demo` ne convient pas à la production
+  (comptes de démo, outils techniques). Proposé : une page optionnelle pour les usagers, ou une redirection vers un service. À décider.
+- **Vu dans la console du navigateur, non corrigé** : les pages usager appellent Google Translate (`translate.googleapis.com`), et
+  `site.webmanifest` répond 404.
 - **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
   (table `core_admin_security_header`, valeur `strict-origin-when-cross-origin`).
 - **Bouton « S'authentifier » absent après un redémarrage (`module-mylutece-oauth2` v8)** : le mode de connexion ne s'enregistre
@@ -119,9 +124,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 23/12 : `module-
   dans `elasticdata-appointment.properties` de RendezVous.
 - **`js/util/actb`** (RendezVous, ServiceEZ) : aucun usage trouvé dans le core v8 ni dans les sources de
   référence ; gardé pour l'instant.
-- **Non testé sur un site qui tourne** :
-  - les correctifs v7 de `library-theme-citelibre` (libellés de la page « Propriétés du site » du BO) ;
-  - le thème v8 de `develop_core8`.
+- **Non testé sur un site qui tourne** : les correctifs v7 de `library-theme-citelibre` (libellés de la page « Propriétés du site » du BO).
 - **Hors périmètre, noté** : `theme-citelibre` (v7, `develop`) utilise
   `themecitelibre.site_property.theme.checkbox` mais ne l'insère pas dans son SQL d'init ; le réglage
   n'apparaît donc pas dans le BO.

@@ -139,6 +139,18 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Journal
 
+### 2026-12-25 : démo passée en beta-05, documentation vérifiée
+
+- Démo mise à jour sur place, avec ses données : sauvegarde des trois bases, scripts de rattrapage de RendezVous et Particip'EZ, puis images
+  beta-05. Liquibase est passé sans échec ; même nombre de lignes dans toutes les tables métier.
+- Au démarrage, Liquibase signale des scripts non joués parce qu'ils visent la version déjà installée. Vérifié : colonnes et tables présentes,
+  aucun ancien code HTML à nettoyer dans les données. Avertissements sans conséquence ici, à revérifier sur chaque base existante.
+- Vérifié à l'écran : accueil des usagers, connexion des agents et liste des formulaires dans les trois applications.
+- Aide `/aide/` reconstruite (elle datait d'avant les nouvelles captures). Le site public est identique aux sources.
+- README de `demo` : ServiceEZ n'est plus noté comme incomplet.
+- Reste : le logo de Particip'EZ dans la base de démo désigne une image retirée du thème v8 (`ama-logo-min.png`), visible sur les messages
+  du back office ; `AGENTS.md` et `dependencies.md` de `packaging` décrivent encore la v7.
+
 ### 2026-12-25 : deux autres PR fusionnées chez Lutece
 
 - Fusionnées dans la nuit du 24 au 25 : mails de workflow (LUT-36362, `lutece-core` #1008) et envoi automatique des rendez-vous vers

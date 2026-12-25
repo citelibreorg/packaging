@@ -20,8 +20,10 @@ Do not add compose files, SQL init scripts, k8s descriptors or e2e tests here.
 
 ## Toolchain
 
-- Maven 3.6.3 + Java 21 (Zulu). The enforcer plugin requires Maven ≥ 3.6 and Java 21;
-  `.sdkmanrc` pins both (sdkman auto-env switches when enabled). CI uses Java 21 Zulu.
+- Maven 3.9.x (3.9.12 is known to work) + Java 21, checked by the enforcer plugin. With Maven
+  3.6.3, `lutece-maven-plugin` 7.2.1 fails (`NoSuchMethodError`).
+  A `.sdkmanrc` can pin both locally: it is git-ignored, so a fresh clone has none.
+  CI uses Java 21 Zulu.
 - **There is no `mvnw` wrapper in this repo.** Use `mvn`.
   (`.github/workflows/docker.yml` references `./mvnw` which does not exist — that
   workflow is a template, do not copy it as-is.)

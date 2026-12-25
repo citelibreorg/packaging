@@ -7,7 +7,7 @@ on:
 
 env:
   JAVA_VERSION: '21'
-  MAVEN_VERSION: '3.6.3'
+  MAVEN_VERSION: '3.9.12'
   DOCKER_REGISTRY: docker.io
   DOCKER_NAMESPACE: citelibre
 

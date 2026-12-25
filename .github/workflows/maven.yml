@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 env:
   JAVA_VERSION: '21'
-  MAVEN_VERSION: '3.6.3'
+  MAVEN_VERSION: '3.9.12'
 
 jobs:
   build:

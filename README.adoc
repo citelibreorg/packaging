@@ -85,7 +85,7 @@ To deploy them on Kubernetes, see the https://github.com/citelibreorg/ops[ops] r
 
 == 🧩 Packaging a CiteLibre digital service
 
-Pre-requisite: Apache Maven >= 3.6.3 and Java 21.
+Pre-requisite: Apache Maven 3.9 (3.9.12 or later, not Maven 4) and Java 21.
 
 Each service has its own Maven profile: `rendezvous`, `serviceez` and `participez`. A profile is mandatory.
 

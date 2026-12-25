@@ -24,8 +24,8 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 24/12/2026 : sur onze PR vers `develop`, **deux sont fusionnées** (#94 et #11), neuf sont ouvertes, sans conflit.
-Aucune version publiée ne contient encore les deux correctifs.
+État relevé le 25/12/2026 : sur onze PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), sept sont ouvertes.
+Aucune version publiée ne contient encore ces quatre correctifs.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -34,12 +34,12 @@ Aucune version publiée ne contient encore les deux correctifs.
 | `plugin-carto` | indexation Solr | [LUT-36351](https://dev.lutece.paris.fr/bugtracker/issues/36351) | [#12](https://github.com/lutece-platform/lutece-tech-plugin-carto/pull/12) | 23/12 | In Review |
 | `module-workflow-forms-carto-unittree` | migration v8 | [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353) | [#1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) | 23/12 | In Progress (pas de statut de revue dans ce projet) |
 | `plugin-adminauthenticationoauth2` | migration v8 | [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), lié à [LUT-29257](https://dev.lutece.paris.fr/bugtracker/issues/29257) | [#4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) | 11/12 | In Progress (pas de statut de revue dans ce projet) |
-| `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | In Review, cible 8.1.0 |
+| `lutece-core` | mails de workflow retardés | [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362) | [#1008](https://github.com/lutece-platform/lutece-core/pull/1008) | 23/12 | **PR fusionnée le 25/12** (`6b909b4`), cible 8.1.0 |
 | `module-cartography-solr` | page carte : indexation du seul objet créé | [LUT-36363](https://dev.lutece.paris.fr/bugtracker/issues/36363) | [#14](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/14) | 23/12 | In Review |
 | `module-cartography-solr` | infobulles : une requête Solr par couche | [LUT-36365](https://dev.lutece.paris.fr/bugtracker/issues/36365) | [#15](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/15) | 23/12 | In Review |
 | `module-cartography-solr` | carte sans jQuery : recherche d'adresse, messages, bouton | [LUT-36366](https://dev.lutece.paris.fr/bugtracker/issues/36366) | [#16](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/16) | 23/12 | In Review |
 | `module-mylutece-oauth2` | bouton de connexion absent après un redémarrage | [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368) | [#11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) | 23/12 | In Review, **PR fusionnée le 24/12** (`605a128`), cible 3.1.0 |
-| `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | In Review, cible 4.0.1 |
+| `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | **PR fusionnée le 25/12** (`734a438`), cible 4.0.1 |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « Approved » le 24/12), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -98,7 +98,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   (démon toutes les 60 s), et dans le dump RendezVous d'`ops`. Sur une base vide, le core insère 24 h en SQL, une
   variable d'environnement n'y change rien : à régler dans le BO après l'installation (README d'`ops`). Ticket
   [LUT-36362](https://dev.lutece.paris.fr/bugtracker/issues/36362), v8 seulement,
-  [PR #1008](https://github.com/lutece-platform/lutece-core/pull/1008) ouverte le 23/12, en attente de revue.
+  [PR #1008](https://github.com/lutece-platform/lutece-core/pull/1008) fusionnée le 25/12. Contournement gardé jusqu'à la version du core qui suit 8.1.0-beta-01.
 - **LUT-36018 (formstopdf)** : ticket **fermé** le 17/12 (cible 2.1.0). Correctif poussé sur `develop`
   le 16/12 (`plugin-liquibase` `985824d`, `module-workflow-formstopdf` `f9faf31`), validé sur MariaDB 11.8.
   Pas encore dans une beta publiée (formstopdf 2.1.0-beta-01 du 14/12, liquibase 2.0.3-beta-01 du 15/12) :
@@ -128,7 +128,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   Spring). Conséquence vérifiée le 23/12 : rien ne part vers Elasticsearch tant qu'un agent ne lance pas « Indexation complète ». Toujours
   absent de la branche `develop` du module. Correctif prêt et prouvé
   sur un site séparé (39, 46 et 3 182 documents envoyés au démarrage) : [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374),
-  [PR #9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) ouverte. Une fois publié, mettre les trois réglages à `true`
+  [PR #9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) fusionnée le 25/12. Une fois publié (après 4.0.1-beta-01), mettre les trois réglages à `true`
   dans `elasticdata-appointment.properties` de RendezVous.
 - **`js/util/actb`** (RendezVous, ServiceEZ) : aucun usage trouvé dans le core v8 ni dans les sources de
   référence ; gardé pour l'instant.
@@ -138,6 +138,13 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-25 : deux autres PR fusionnées chez Lutece
+
+- Fusionnées dans la nuit du 24 au 25 : mails de workflow (LUT-36362, `lutece-core` #1008) et envoi automatique des rendez-vous vers
+  Elasticsearch (LUT-36374, `module-elasticdata-appointment` #9). Quatre PR sur onze le sont maintenant.
+- Pas encore publiées : rien à changer dans CiteLibre, les contournements restent (démon des mails toutes les 60 s, indexation
+  complète à la main).
 
 ### 2026-12-24 : passage aux starters 8.0.0-beta-05 (core 8.1)
 
@@ -867,7 +874,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, et suivre les neuf PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, suivre les sept PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

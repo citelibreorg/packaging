@@ -15,27 +15,27 @@ L'avancement (ce qui est fait, où, et la suite) est tenu dans [JOURNAL-MIGRATIO
   - `citelibre-serviceez` → `forms-starter`
 - Les plugins absents des starters mais gérés par le BOM sont déclarés **sans version**.
 - Seuls les artefacts hors BOM portent une version explicite, regroupée dans un bloc commenté.
-- **Calendrier** : on démarre maintenant sur la beta-04, sans attendre la release de la plateforme
-  (prévue fin 2026). Nos propres artefacts sortent aussi en beta, et tout bascule en release finale
+- **Calendrier** : démarrage sur la beta-04, passage à la beta-05 (core 8.1) le 24/12/2026, sans attendre la release de la
+  plateforme (prévue fin 2026). Nos propres artefacts sortent aussi en beta, et tout bascule en release finale
   au moment de l'alignement (voir §3).
 
 ## 2. Version cible
 
 | Artefact | Version | Remarque |
 |---|---|---|
-| `lutece-site-pom` (parent) | 8.0.4 | dernière release |
-| `lutece-bom` | 8.0.0-beta-04 | release du 25/11/2026, core 8.0.2-beta-05, 128 artefacts gérés |
-| starters | 8.0.0-beta-04 | le BOM beta-04 ne gère pas encore la version des starters : à indiquer |
+| `lutece-site-pom` (parent) | 8.1.0 | dernière release |
+| `lutece-bom` | 8.0.0-beta-05 | release du 16/12/2026, core 8.1.0-beta-01, 132 artefacts gérés |
+| starters | 8.0.0-beta-05 | version gérée par le BOM depuis la beta-05 |
 
 À écarter :
-- `8.0.0-RC-01` (15/09/2026) : plus ancienne que beta-04 malgré son nom ; son `appointment-starter` ne contient pas `plugin-appointment`.
+- `8.0.0-RC-01` (15/09/2026) : plus ancienne que les betas 04 et 05 malgré son nom ; son `appointment-starter` ne contient pas `plugin-appointment`.
 - `8.0.0-SNAPSHOT` : les poms du BOM et des starters ne sont pas téléchargeables sur
   `snapshot_repository` (404, dernière publication le 15/09/2026).
-- La branche `develop` du dépôt [lutece-platform/lutece](https://github.com/lutece-platform/lutece) vise déjà le core
-  8.1.0-SNAPSHOT : à suivre pour la 8.0.0 finale.
 
-`lutece-core` 8.0.2 existe en release finale, alors que le BOM beta-04 impose 8.0.2-beta-05. On garde
-la version du BOM, pour rester cohérent avec les plugins qu'il a été testé avec.
+On garde toujours la version du core imposée par le BOM, pour rester cohérent avec les plugins testés avec lui.
+
+**Core 8.1** : les gabarits échappent les valeurs par défaut, et le paramètre `params` des macros est une map. Un gabarit écrit pour
+le core 8.0 qui passe `params` en texte échoue à l'affichage. À vérifier dans tout module pris hors du BOM.
 
 ## 3. Travailler avant la release de la plateforme
 
@@ -44,10 +44,9 @@ d'année 2026. On commence quand même maintenant, en s'organisant pour que l'al
 final se réduise à un changement de version suivi de tests.
 
 Le risque est mesuré :
-- `lutece-core` existe déjà en release finale (8.0.0, 8.0.1, 8.0.2) ; le BOM beta-04 vise
-  8.0.2-beta-05, très proche. Les API utilisées (CDI, jakarta, MicroProfile Config, macros FO/BO)
-  sont stables.
-- Le BOM beta-04 est une release, donc les builds sont reproductibles. On n'utilise pas les
+- `lutece-core` 8.0 existe déjà en release finale ; le BOM beta-05 vise 8.1.0-beta-01. Les API utilisées (CDI, jakarta,
+  MicroProfile Config) sont stables, les macros FO/BO ont changé entre 8.0 et 8.1 (voir §2).
+- Le BOM beta-05 est une release, donc les builds sont reproductibles. On n'utilise pas les
   SNAPSHOT (BOM cassé, contenu changeant).
 - D'ici la release, les changements porteront surtout sur les versions des plugins (beta → finale), et
   éventuellement sur quelques scripts SQL et templates.
@@ -99,13 +98,12 @@ plages ouvertes, profil par profil (428 lignes sur les 1 856 du pom v7), dispara
 <parent>
   <groupId>fr.paris.lutece.tools</groupId>
   <artifactId>lutece-site-pom</artifactId>
-  <version>8.0.4</version>
+  <version>8.1.0</version>
 </parent>
 
 <dependencyManagement>
   <dependencies>
     <!-- versions hors BOM ou surchargées : AVANT l'import pour être prioritaires -->
-    <!-- starters : version ${lutece.starters.version} tant que le BOM ne la gère pas -->
     <dependency>
       <groupId>fr.paris.lutece.starters</groupId>
       <artifactId>lutece-bom</artifactId>
@@ -203,7 +201,7 @@ octobre, qui s'en charge ?).
 | Dépôt | État | Travail |
 |---|---|---|
 | `library-theme-citelibre` | **abandonnée en v8** (décision du 02/12/2026) | le thème v8 utilise le mécanisme de thèmes du core (`portal.theme.*` pour l'i18n et les propriétés du site) et n'en dépend plus. Ses correctifs v7 sont sur `develop` (`f87bbef`) ; la branche `migration-v8` poussée n'est pas utilisée |
-| `theme-citelibre` | `develop_core8` (2.0.0-SNAPSHOT), parent 8.0.1-SNAPSHOT | aligner `lutece-core` (encore `[7.0.0,)`) et le parent sur une release, publier 2.0.0-beta-01, puis 2.0.0 à l'alignement |
+| `theme-citelibre` | `develop_core8` (2.0.0-SNAPSHOT), parent 8.1.0, core 8.1 requis | publier 2.0.0-beta-01, puis 2.0.0 à l'alignement |
 | `lutece-auth-plugin-adminauthenticationoauth2` (lutece-platform) | v7 seulement | migrer en v8 (D1) |
 | `lutece-wf-module-workflow-forms-carto-unittree` (lutece-platform) | v7 seulement | migrer en v8 (D2) |
 | `packaging` | v7 | nouveau pom, runtime, configuration (§7) |
@@ -334,7 +332,8 @@ fait sur la branche `migration-v8` (ou `develop_core8` pour les thèmes, voir §
 ## 11. Annexe : comparatif v7 / v8 par application
 
 Base v7 : graphe effectif résolu par `mvn dependency:list -Passembly,<profil>` sur `main` (déclarés et
-transitifs). Base v8 : BOM et starters `8.0.0-beta-04`. Le socle commun v7, déclaré hors profil, est inclus
+transitifs). Base v8 : BOM et starters `8.0.0-beta-04`, relevé du 02/12/2026 (la
+beta-05 garde les mêmes modules, en versions plus récentes). Le socle commun v7, déclaré hors profil, est inclus
 dans chaque appli.
 
 Colonnes :

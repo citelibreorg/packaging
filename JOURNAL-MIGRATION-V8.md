@@ -16,7 +16,7 @@ récentes en haut.
 | Publication des plugins migrés (D1, D2) | équipe Lutece | ⛔ à demander : droits de release sur dev.lutece.paris.fr |
 | `plugin-adminauthenticationoauth2` (D1) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36361](https://dev.lutece.paris.fr/bugtracker/issues/36361), migré, correctifs de revue F1 à F4 appliqués, 78/78, build OK ; poussé sur le fork (`1a74652`), [PR #4](https://github.com/lutece-platform/lutece-auth-plugin-adminauthenticationoauth2/pull/4) ouverte vers `develop` le 11/12, en attente de revue et de publication |
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
-| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ les trois applications testées avec la plateforme `demo`, poussées ; procédure de reprise d'une base v7 poussée (`e288797`) |
+| Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
 | `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`e960aea`) ; release Docker Hub v8 à faire |
 | Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, poussée (`472480d`), publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) |
@@ -47,9 +47,12 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
-- **Passage aux starters 8.0.0-beta-05 (core 8.1), à décider.** Nous sommes en beta-04, avec le core 8.0.2-beta-05. La beta-05, publiée le
-  16/12, apporte `lutece-core` 8.1.0-beta-01. Les branches des deux modules corrigés demandent ce core : sans ce passage, leurs prochaines
-  versions ne sont pas utilisables chez nous. La beta-05 elle-même ne contient pas nos correctifs, il faudra la suivante.
+- **Modules de carte et core 8.1, à proposer chez Lutece** : les gabarits de `plugin-carto` (réglages des couches) et de
+  `module-cartography-solr` (page carte) échouent avec le core 8.1, sur `develop` comme en 2.0.0. Corrigés en local, branches
+  `core-8.1-templates`, à transformer en tickets et PR. `module-workflow-forms-carto-unittree` : même correction, à ajouter à la PR #1.
+- **`plugin-carto`, réglages dans le BO** : la création et la modification d'un modèle de carte utilisent encore jQuery, absent du BO
+  depuis la v8 (déjà le cas en beta-04). La recherche d'adresse n'y marche pas, l'enregistrement oui.
+- **`plugin-blog`** : ses titres stockés avec des entités HTML (`&#39;`) ne sont pas décodés par les scripts de mise à jour. À signaler.
 - **Particip'EZ : un point placé sur la carte ne remplit pas l'adresse** (vu par Loris). Le module ne le prévoit pas : l'adresse place le point,
   pas l'inverse. La position est bien enregistrée. À ajouter chez Lutece, avec un service qui trouve une adresse à partir d'une position.
   À décider avec le choix du service d'adresse ci-dessous.
@@ -135,6 +138,34 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-24 : passage aux starters 8.0.0-beta-05 (core 8.1)
+
+Demandé par Loris, directement sur les branches v8.
+
+- **`packaging`** : BOM et starters 8.0.0-beta-05, parent 8.1.0. Le BOM gère la version des starters, deux déclarations en moins.
+  - `config.properties` : nouveaux réglages du core 8.1 (vidéos autorisées, contrôle des macros, TLS du serveur de mail). Invitations de
+    calendrier en `method=REQUEST`, valeur du core, au lieu de `CREATE`.
+  - Surcharges retirées, devenues inutiles : `page_template4.html` (RendezVous) et `conf/plugins/search-solr.properties` (Particip'EZ).
+  - `plugin-carto` 2.0.1-SNAPSHOT, construit en local : la 2.0.0 ne marche pas avec le core 8.1.
+- **`theme-citelibre`** : le core 8.1 échappe les valeurs dans les gabarits. Variables, pied de page, étapes et Matomo réécrits comme dans le
+  thème du core ; icônes Tabler à leur nouvelle place. Le thème demande maintenant le core 8.1. Aspect inchangé.
+- **Dumps de `demo` et d'`ops`** : celui de RendezVous avait des retards hérités de la v7, tolérés par la beta-04 et refusés par la beta-05.
+  150 tables MyISAM converties en InnoDB, colonnes `file_key` et `file_store`, deux tables ajoutées. Avec la beta-04, une question
+  personnalisée dans un formulaire de rendez-vous aurait échoué à l'enregistrement (la démo n'en a pas).
+  Particip'EZ : deux couches désignaient un pictogramme absent du dump, références vidées ; titres décodés.
+- **Documentation utilisateur** : 20 captures refaites, les écrans des agents ayant changé (liste des réponses, fiche, création d'un formulaire).
+  Deux consignes corrigées : le planning s'ouvre en cliquant sur le nom du motif, l'historique est sous les actions.
+- **Vérifié** :
+  - mise à jour des trois bases de la démo (copies, avec leurs données) : aucun échec, mêmes tables et colonnes qu'une base neuve ;
+  - trois bases vides (334, 506 et 412 changesets) et les trois dumps corrigés : aucun échec ;
+  - rendez-vous de bout en bout avec son mail, signalement avec carte et photo, traitement par l'agent, tableau de bord Kibana ;
+  - toutes les rubriques du BO des trois applications, environ 520 écrans, sans erreur d'affichage ;
+  - aspect comparé à la beta-04 : clair, sombre, mobile.
+- **Pas testé** : déploiement sur un cluster avec `ops`, question personnalisée dans un formulaire de rendez-vous, démarche ServiceEZ
+  remplie par un usager.
+- La beta-05 ne contient pas les correctifs fusionnés le 24/12 (`lock_date`, bouton de connexion) : contournements gardés.
+  L'export PDF reste exclu (LUT-36018 corrigé après la 2.1.0-beta-01 de formstopdf).
 
 ### 2026-12-24 : premières PR fusionnées chez Lutece
 
@@ -836,7 +867,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Décider du passage aux starters 8.0.0-beta-05 (core 8.1), puis suivre les neuf PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, et suivre les neuf PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

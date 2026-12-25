@@ -38,6 +38,18 @@ démarrage suivant, plugin-liquibase joue les scripts dont la version cible dép
   créent des clés étrangères, impossibles vers une table MyISAM. Cette requête liste les commandes à lancer :
   ``SELECT CONCAT('ALTER TABLE `', table_name, '` ENGINE=InnoDB;') FROM information_schema.tables WHERE table_schema = DATABASE() AND engine = 'MyISAM';``
 
+- **Schéma en retard** : une base v7 peut avoir manqué d'anciens scripts d'upgrade. Les images en beta-05 (core 8.1) refusent alors de
+  démarrer. Vu sur le dump de démo RendezVous, à vérifier avant la reprise :
+  - `genatt_response` a encore une colonne `id_file` : jouer `update_db_genericattributes-2.4.5-2.4.6.sql` (la colonne devient
+    `file_key`, et `file_store` est ajoutée) ;
+  - `workflow_task_notify_gru_history` ou `workflow_appointment_reminder` manque : la créer avec le script `create_db_*` du module
+    (`workflow-notifygru`, `genericalert`), sans ses autres instructions, qui suppriment des tables.
+
+  Pour trouver tous les écarts : comparer les colonnes (`information_schema.columns`) avec une base v8 créée vide par la même image.
+- **Pictogrammes des couches de carte** (Particip'EZ) : `carto_data_layer_map_template.icon_image` doit désigner un fichier existant.
+  Vider les références orphelines avant la reprise :
+  `UPDATE carto_data_layer_map_template SET icon_image = NULL WHERE icon_image IS NOT NULL AND CONCAT(icon_image, '') NOT IN (SELECT CONCAT(id_file, '') FROM core_file);`
+
 ## Procédure
 
 ### 1. Relever les versions v7
@@ -89,7 +101,7 @@ Ce que fait ce SQL :
 ### 4. Second démarrage
 
 Redémarrer l'application. Les scripts d'upgrade sont joués : sur la démo RendezVous, 31 changesets
-(core 7.1.8 → 8.0.2, appointment, workflow, genericattributes, solr, profiles, mydashboard…), sans
+(core 7.1.8 → 8.0.2 en beta-04, appointment, workflow, genericattributes, solr, profiles, mydashboard…), sans
 erreur. Surveiller les logs : une erreur Liquibase arrête le démarrage.
 
 Compléter les droits, que les scripts d'upgrade ne donnent pas (sans le premier, le BO refuse l'accès au détail des
@@ -104,6 +116,10 @@ INSERT INTO core_admin_role_resource (role_key, resource_type, resource_id, perm
 INSERT IGNORE INTO core_user_right (id_right, id_user)
   SELECT r.id_right, u.id_user FROM core_admin_right r, core_admin_user u WHERE u.access_code = 'admin@citelibre.org';
 ```
+
+Le core 8.1 affiche les textes tels qu'ils sont stockés. Ses scripts décodent les anciennes entités HTML (`&#39;`, `&amp;`…) dans ses
+tables et dans celles de plusieurs modules, mais pas dans les titres de `plugin-blog` : chercher `&#39;` dans `blog_blog.content_label`
+et `blog_versions.content_label`.
 
 Vérifier ensuite :
 

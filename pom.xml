@@ -33,7 +33,7 @@
     <parent>
         <groupId>fr.paris.lutece.tools</groupId>
         <artifactId>lutece-site-pom</artifactId>
-        <version>8.0.4</version>
+        <version>8.1.0</version>
     </parent>
 
     <groupId>org.citelibre</groupId>
@@ -86,17 +86,16 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- Lutece platform: the only version to change when aligning on the final release -->
-        <lutece.bom.version>8.0.0-beta-04</lutece.bom.version>
-        <!-- the beta-04 BOM does not manage the starters versions yet -->
-        <lutece.starters.version>8.0.0-beta-04</lutece.starters.version>
+        <lutece.bom.version>8.0.0-beta-05</lutece.bom.version>
 
         <!-- CiteLibre artifacts and versions outside the BOM -->
         <citelibre.theme.version>2.0.0-SNAPSHOT</citelibre.theme.version>
         <plugin.adminauthenticationoauth2.version>2.0.0-SNAPSHOT</plugin.adminauthenticationoauth2.version>
         <!-- cartography (Particip'EZ), not managed by the BOM. The SNAPSHOTs are built locally until they are published:
-             module-cartography-solr (LUT-33273), module-forms-cartography (LUT-36352),
-             module-workflow-forms-carto-unittree (LUT-36353). plugin-carto stays in 2.0.0: the 2.0.1 needs core 8.1 -->
-        <plugin.carto.version>2.0.0</plugin.carto.version>
+             plugin-carto (LUT-36351), module-cartography-solr (LUT-33273), module-forms-cartography (LUT-36352),
+             module-workflow-forms-carto-unittree (LUT-36353). The released 2.0.0 of plugin-carto and module-cartography-solr
+             do not work with core 8.1: their templates pass the attributes of the macros as a string -->
+        <plugin.carto.version>2.0.1-SNAPSHOT</plugin.carto.version>
         <module.genericattributes.cartography.version>2.0.0</module.genericattributes.cartography.version>
         <module.cartography.solr.version>2.0.1-SNAPSHOT</module.cartography.solr.version>
         <module.forms.cartography.version>2.0.1-SNAPSHOT</module.forms.cartography.version>
@@ -115,16 +114,6 @@
     <dependencyManagement>
         <dependencies>
             <!-- versions outside the BOM, or overridden: BEFORE the import so that they win -->
-            <dependency>
-                <groupId>fr.paris.lutece.starters</groupId>
-                <artifactId>forms-starter</artifactId>
-                <version>${lutece.starters.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>fr.paris.lutece.starters</groupId>
-                <artifactId>appointment-starter</artifactId>
-                <version>${lutece.starters.version}</version>
-            </dependency>
             <dependency>
                 <groupId>fr.paris.lutece.themes</groupId>
                 <artifactId>site-theme-citelibre</artifactId>
@@ -382,11 +371,11 @@
                     <artifactId>forms-starter</artifactId>
                     <exclusions>
                         <!-- PDF export: needs an external PDF service (htmltopdf). Also, the upgrade scripts of
-                             module-workflow-formstopdf 2.0.2-beta-04 declare the changeset author
+                             module-workflow-formstopdf (up to 2.1.0-beta-01) declare the changeset author
                              "workflow-formspdf" instead of the plugin name "workflow-formstopdf": on an empty
                              database they are not marked as run, and the second startup fails (Liquibase
                              replays update_db_workflow-formspdf-2.0.1-2.0.2.sql: duplicate column).
-                             Reported as LUT-36018: restore when it is fixed and the PDF export is needed. -->
+                             Reported as LUT-36018: restore with the releases that hold the fix (after 2.1.0-beta-01). -->
                         <exclusion>
                             <groupId>fr.paris.lutece.plugins</groupId>
                             <artifactId>module-workflow-formstopdf</artifactId>

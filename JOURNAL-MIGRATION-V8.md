@@ -60,6 +60,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   Une ville en production doit prévoir un autre fournisseur de tuiles.
 - **`ops` : rien à la racine du site**, l'adresse sans chemin répond 404. La page d'accueil de `demo` ne convient pas à la production
   (comptes de démo, outils techniques). Proposé : une page optionnelle pour les usagers, ou une redirection vers un service. À décider.
+- **Mails de RendezVous dans `demo`** : le démon d'envoi y passe une fois par jour (`core.daemon.mailSender.interval` = 86400), contre 60 s dans
+  Particip'EZ et dans `ops`. La confirmation d'un rendez-vous n'arrive donc pas tout de suite. À corriger dans le dump.
 - **Vu dans la console du navigateur, non corrigé** : les pages usager appellent Google Translate (`translate.googleapis.com`), et
   `site.webmanifest` répond 404.
 - **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
@@ -138,6 +140,26 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-25 : Maven 3.9 demandé par `packaging`
+
+- Maven 3.6.3 ne construit plus la v8 : `lutece-maven-plugin` 7.2.1 échoue (`NoSuchMethodError`). La CI et le README le demandaient encore.
+- CI (`maven.yml`, `docker.yml`) en 3.9.12, README et `AGENTS.md` corrigés. Le `pom.xml` exige `[3.9,4.0.0)`, comme le parent de Lutece.
+- Vérifié sur RendezVous : 3.9.12 construit, 3.6.3 est refusé dès le début avec un message clair. Java reste en 21.
+
+### 2026-12-25 : bouton clair / sombre pour les usagers
+
+Demandé par Loris, pour `demo` et `ops`.
+
+- Le core 8.1 fournit ce bouton, il était seulement éteint (`portal.theme.site_property.menu.user.themes.switch.checkbox`). Choix proposés :
+  clair, sombre, auto. Le choix est gardé dans le navigateur ; sans choix, le site suit le réglage de l'appareil.
+- **`theme-citelibre`** : un changeset l'allume sur les bases neuves. Script du thème aligné sur celui du core 8.1, l'ancien bouton qu'il
+  contenait ne servait plus. Dans le menu, le choix actif était écrit en blanc sur blanc : corrigé, avec la règle du core.
+- **Dumps** : allumé dans `demo` (RendezVous, Particip'EZ) et `ops` (RendezVous). Le README d'`ops` dit comment le retirer dans le back office.
+- **Documentation utilisateur** : nouvelle rubrique « Passer en mode clair ou sombre », deux captures refaites.
+- **Vérifié** : trois applications, ordinateur et téléphone, appareil en clair et en sombre, choix gardé après rechargement, aucune erreur
+  JavaScript. Bases neuves de ServiceEZ et Particip'EZ : bouton allumé. Démo mise à jour, données gardées.
+- **Pas testé** : `ops` sur un cluster.
 
 ### 2026-12-25 : démo passée en beta-05, documentation vérifiée
 

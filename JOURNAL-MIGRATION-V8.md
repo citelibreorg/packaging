@@ -49,6 +49,12 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
+- **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
+  pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
+  parcours de création depuis le back office, qui demande un développement. Pages et mails de connexion des agents encore en anglais.
+- **Clés et secrets Keycloak d'`ops`** : la base initiale est publique, avec ses clés privées, les secrets des clients et les comptes par défaut.
+  À générer au déploiement avant une production.
+
 - **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
   demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
   Refusé deux fois le 26/12. Deux commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8) et
@@ -157,6 +163,18 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-26 : création de compte des usagers, `ops` testé sur un cluster
+
+- **Pourquoi** : Lutece reconnaît un usager par son adresse mail, et Keycloak ne la vérifiait pas. Chacun pouvait s'inscrire avec l'adresse d'un autre.
+- **Usagers** (`demo` et `ops`) : adresse vérifiée par mail, mot de passe choisi après la vérification (12 caractères au moins), mot de passe oublié,
+  blocage temporaire après 10 erreurs, pages et mails en français (anglais au choix).
+- **`ops`, serveur mail** : les applications envoyaient vers `mailpit`, absent hors de la démo. Variables `citelibre.mail.*`, lues au déploiement
+  par les applications et par Keycloak.
+- **`ops` testé** sur un minikube jetable, deux installations à partir de rien (2 min 15 la première) : page d'accueil, connexion et déconnexion
+  usager et agent, bouton « S'authentifier », sur les trois applications. Inscription, mot de passe oublié et invitation d'un agent joués avec un serveur
+  mail de test. Pas vérifié : un mail envoyé par une application dans le cluster, un redéploiement par-dessus une installation existante.
+- **Aide** (`doc`) : « Créer un compte », « Mot de passe oublié » et, pour l'administrateur, « Créer le compte d'un agent ».
 
 ### 2026-12-26 : bouton « S'authentifier » corrigé
 

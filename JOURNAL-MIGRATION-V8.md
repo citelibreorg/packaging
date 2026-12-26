@@ -20,6 +20,7 @@ récentes en haut.
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
 | `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`e960aea`) ; release Docker Hub v8 à faire |
 | Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, poussée (`472480d`), publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) |
+| WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`27254d9`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Suivi des PR chez Lutece
@@ -47,10 +48,15 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
-- **Bouton « S'authentifier » cassé quand il s'affiche (`plugin-mylutece`)** : le gabarit `user_login_multi_include.html` ajoute
-  `?auth_provider=` à une adresse qui contient déjà un `?`. Le clic mène à `ERROR_UNKNOWN_DATA_CLIENT`. Vu le 26/12 sur Particip'EZ et WonSaaGa,
-  toujours présent sur `develop`. Il deviendra visible partout avec la PR #11 (bouton affiché dès le démarrage). À corriger avant la
-  production : ticket et PR chez Lutece, ou surcharge du gabarit chez nous. Les pages qui exigent un compte mènent bien à Keycloak.
+- **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
+  demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
+- **WonSaaGa, à voir avec Philippe Bareille** : données de test à retirer de la base v7 de `main` (la branche v8 ne les contient plus) ;
+  thèmes Keycloak de la ville (`keycloak_themes/`) gardés mais pas encore essayés avec Keycloak 26.8.4 ; adresse de contact de `SECURITY.md`.
+- **WonSaaGa, reprise de la base v7** : la branche v8 part de la base de démonstration de Particip'EZ, pas des données du site v7. Si un site v7
+  est en service, suivre [REPRISE-BASE-V7.md](REPRISE-BASE-V7.md).
+
+- **Bouton « S'authentifier » cassé quand il s'affiche (`plugin-mylutece`)** : contourné chez nous par une surcharge du gabarit (voir
+  [dependencies.md](dependencies.md)). Correctif prêt pour Lutece, ticket et PR à ouvrir. Retirer la surcharge quand le BOM embarquera la version corrigée.
 - **Déconnexion : un clic de confirmation** depuis Keycloak 26.8.4 (« Do you want to log out? »), faute d'`id_token_hint` dans l'adresse de
   déconnexion. Côté usager, `module-mylutece-oauth2` sait l'envoyer (`page=oauth2&action=dologout`) : à essayer. Rien de tel vu côté agent.
 
@@ -147,6 +153,15 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-26 : bouton « S'authentifier » corrigé
+
+- **Cause** : `plugin-mylutece` ajoute `?auth_provider=...` à l'adresse de connexion, qui contient déjà un `?` avec `module-mylutece-oauth2`.
+  Le clic menait à `ERROR_UNKNOWN_DATA_CLIENT`. Même défaut dans la portlet de connexion.
+- **Chez Lutece** : les deux gabarits corrigés sur `develop`, avec un test qui échoue sans le correctif. Ticket et PR à ouvrir.
+- **Chez nous, en attendant** : gabarit du bouton surchargé dans les trois applications et dans `wonsaaga`. Images reconstruites, démo mise à
+  jour. Vérifié sur les quatre sites : clic, connexion, retour sur la page de départ.
+- Le bouton reste absent après un redémarrage jusqu'à la première connexion (LUT-36368, corrigé chez Lutece, version attendue).
 
 ### 2026-12-26 : Keycloak 26.8.4 (failles de sécurité) et branche v8 de WonSaaGa
 

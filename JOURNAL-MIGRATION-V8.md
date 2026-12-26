@@ -49,9 +49,13 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
+- **Parcours de compte en français et en anglais, usagers et agents** (demandé par Loris le 26/12) : la langue doit suivre celle de l'application
+  (RendezVous, ServiceEZ, Particip'EZ, WonSaaGa). Aujourd'hui Keycloak suit la langue du navigateur, avec le français par défaut, et
+  seulement pour les usagers. À faire : activer les deux langues pour les agents ; transmettre la langue de l'application à Keycloak
+  (paramètre standard `ui_locales`), que `plugin-oauth2` n'envoie pas, donc une PR chez Lutece ; vérifier la langue des mails ; version anglaise de l'aide.
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
-  parcours de création depuis le back office, qui demande un développement. Pages et mails de connexion des agents encore en anglais.
+  parcours de création depuis le back office, qui demande un développement.
 - **Clés et secrets Keycloak d'`ops`** : la base initiale est publique, avec ses clés privées, les secrets des clients et les comptes par défaut.
   À générer au déploiement avant une production.
 
@@ -175,6 +179,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   usager et agent, bouton « S'authentifier », sur les trois applications. Inscription, mot de passe oublié et invitation d'un agent joués avec un serveur
   mail de test. Pas vérifié : un mail envoyé par une application dans le cluster, un redéploiement par-dessus une installation existante.
 - **Aide** (`doc`) : « Créer un compte », « Mot de passe oublié » et, pour l'administrateur, « Créer le compte d'un agent ».
+  Pages « Compte » et « Affichage » à part, et menu Clair / Sombre / Auto dans l'aide, qui partage le choix fait dans les applications.
 
 ### 2026-12-26 : bouton « S'authentifier » corrigé
 

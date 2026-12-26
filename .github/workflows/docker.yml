@@ -24,7 +24,7 @@ jobs:
       # ---------------------------------------------------------
       # Extract application name and version from Git tag
       # Format: {app.name}-{app.version}
-      # Example: my-application-1.2.3
+      # Example: my-application-1.2.3 or my-application-1.2.3-beta-01
       # ---------------------------------------------------------
       - name: Extract application name and version
         shell: bash
@@ -33,7 +33,7 @@ jobs:
 
           echo "Git tag: ${TAG}"
 
-          if [[ "${TAG}" =~ ^(.+)-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+          if [[ "${TAG}" =~ ^(.+)-([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
             APP_NAME="${BASH_REMATCH[1]}"
             APP_VERSION="${BASH_REMATCH[2]}"
           else

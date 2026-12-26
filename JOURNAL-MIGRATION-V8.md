@@ -47,6 +47,17 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
+- **Bouton « S'authentifier » cassé quand il s'affiche (`plugin-mylutece`)** : le gabarit `user_login_multi_include.html` ajoute
+  `?auth_provider=` à une adresse qui contient déjà un `?`. Le clic mène à `ERROR_UNKNOWN_DATA_CLIENT`. Vu le 26/12 sur Particip'EZ et WonSaaGa,
+  toujours présent sur `develop`. Il deviendra visible partout avec la PR #11 (bouton affiché dès le démarrage). À corriger avant la
+  production : ticket et PR chez Lutece, ou surcharge du gabarit chez nous. Les pages qui exigent un compte mènent bien à Keycloak.
+- **Déconnexion : un clic de confirmation** depuis Keycloak 26.8.4 (« Do you want to log out? »), faute d'`id_token_hint` dans l'adresse de
+  déconnexion. Côté usager, `module-mylutece-oauth2` sait l'envoyer (`page=oauth2&action=dologout`) : à essayer. Rien de tel vu côté agent.
+
+- **`ops`, page d'accueil provisoire** : c'est la page de `demo` sans les comptes ni les outils. À revoir avant une production : langue,
+  nom de la ville, lien Keycloak visible par tous.
+- **`ops`, nouvelle version de Bundlebee à venir** : une PR y est en attente (info de Loris) pour passer à la nouvelle version de Fusion, qui
+  corrige un problème important sur k3s. Mettre `ops` à jour dès sa publication (aujourd'hui 2.0.0).
 - **Modules de carte et core 8.1, à proposer chez Lutece** : les gabarits de `plugin-carto` (réglages des couches) et de
   `module-cartography-solr` (page carte) échouent avec le core 8.1, sur `develop` comme en 2.0.0. Corrigés en local, branches
   `core-8.1-templates`, à transformer en tickets et PR. `module-workflow-forms-carto-unittree` : même correction, à ajouter à la PR #1.
@@ -58,10 +69,6 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   À décider avec le choix du service d'adresse ci-dessous.
 - **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
   Une ville en production doit prévoir un autre fournisseur de tuiles.
-- **`ops` : rien à la racine du site**, l'adresse sans chemin répond 404. La page d'accueil de `demo` ne convient pas à la production
-  (comptes de démo, outils techniques). Proposé : une page optionnelle pour les usagers, ou une redirection vers un service. À décider.
-- **Mails de RendezVous dans `demo`** : le démon d'envoi y passe une fois par jour (`core.daemon.mailSender.interval` = 86400), contre 60 s dans
-  Particip'EZ et dans `ops`. La confirmation d'un rendez-vous n'arrive donc pas tout de suite. À corriger dans le dump.
 - **Vu dans la console du navigateur, non corrigé** : les pages usager appellent Google Translate (`translate.googleapis.com`), et
   `site.webmanifest` répond 404.
 - **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
@@ -140,6 +147,35 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-26 : Keycloak 26.8.4 (failles de sécurité) et branche v8 de WonSaaGa
+
+- **Keycloak 26.3.3 → 26.8.4** dans `demo` et `ops`. Trois points à corriger pour que la mise à jour passe :
+  - une seule collation pour la base et ses tables, sinon la migration de la base échoue ;
+  - adresse de retour `/*` pour les deux clients : toute adresse du site où Keycloak est servi (`http://localhost*` est refusé depuis 26.6.3).
+    Rien à déclarer pour une nouvelle adresse publique ;
+  - httpd de `demo` : il envoyait `//realms/...`, que Keycloak refuse désormais (400).
+- La ligne « started in » du journal ne prouve rien, elle sort avant la migration de la base : vérifier que le royaume répond 200.
+- **Démo mise à jour** avec sa base (4 comptes conservés). Les deux premiers essais avaient échoué et ont été annulés. Vérifié sur RendezVous,
+  ServiceEZ, Particip'EZ et WonSaaGa : connexion usager et agent. Vérifié sur RendezVous et ServiceEZ : connexion unique ; sur RendezVous :
+  déconnexion complète.
+- **Bases initiales régénérées en 26.8.4** (`ops` et `demo`) : aucune migration au premier démarrage. Vérifié avec le vrai script d'init et une
+  adresse publique inventée : connexion et retour de déconnexion acceptés, adresses étrangères refusées. Rien n'étant déployé ailleurs
+  (info de Loris), pas de procédure pour une base existante. `ops` pas encore déployé sur un cluster.
+- **`wonsaaga`** : branche locale `migration-v8`, site d'Accra repris sur la base de Particip'EZ v8, avec son logo et ses images.
+  Testé : accueil clair et sombre, formulaire avec carte, connexion usager et agent.
+
+### 2026-12-25 : corrections dans `demo`, `ops` et la documentation
+
+- **`demo`** : mails de RendezVous envoyés toutes les 60 s au lieu d'une fois par jour, logo de Particip'EZ dans les messages du back office
+  (il désignait une image retirée du thème v8). Corrigé dans les dumps et dans la démo en marche. ServiceEZ part d'une base vide : son
+  intervalle est à régler dans le back office après l'installation, tant que LUT-36362 n'est pas publié.
+- **`ops`** : page d'accueil à la racine du site, demandée par Loris « comme pour la démo, pour l'instant ». Page statique servie par un petit
+  nginx (`citelibre-home`), sans droits root. Un service qui ne répond pas est signalé comme indisponible.
+  Vérifié : `lint` et `process` de Bundlebee, puis la page générée dans un conteneur avec les mêmes restrictions, clair, sombre et mobile.
+  Pas encore déployée sur un cluster.
+- **`packaging`** : `AGENTS.md` et `dependencies.md` réécrits pour la v8 (BOM, starters, Liberty). Le workflow de publication accepte les
+  versions beta (`rendezvous-3.0.0-beta-01`), qu'il refusait.
 
 ### 2026-12-25 : Maven 3.9 demandé par `packaging`
 

@@ -125,6 +125,8 @@ Comprehensive documentation is available at:
 
 🌐 https://citelibre.org
 
+Step by step help, in French, for the residents and the agents, and for the IT team that deploys CiteLibre on Kubernetes: https://github.com/citelibreorg/doc[doc] repository.
+
 == 🤝 Contributing
 
 We warmly welcome contributions!

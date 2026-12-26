@@ -18,8 +18,8 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`e960aea`) ; release Docker Hub v8 à faire |
-| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, poussée (`472480d`), publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12, à pousser) ; release Docker Hub v8 à faire |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes ajoutée (`a33fa72`, 26/12, à pousser) |
 | WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
@@ -57,8 +57,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
   parcours de création depuis le back office, qui demande un développement.
-- **Clés et secrets Keycloak d'`ops`** : la base initiale est publique, avec ses clés privées, les secrets des clients et les comptes par défaut.
-  À générer au déploiement avant une production.
+- **Pile de monitoring pour Kubernetes** (demandé par Loris le 26/12) : déployable à part, dans un namespace dédié. À cadrer.
+- **`ops` avant une production** : HTTPS à essayer, volumes à adapter (disque d'un nœud, 512 Mo pour MariaDB), sauvegardes à planifier.
+- **Mots de passe d'`ops` encore par défaut** : MariaDB (`root` / `citelibre`), à surcharger au déploiement. À générer aussi, comme ceux de Keycloak ?
 
 - **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
   demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
@@ -168,6 +169,29 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-26 : page d'exploitation dans la documentation publique
+
+- Nouvelle page `exploitation.html` dans `doc`, pour l'équipe informatique : prévoir, déployer sur Kubernetes, lire les mots de passe, premiers réglages,
+  sauvegarder, mettre à jour, préparer une production. Un lien sur l'accueil de l'aide, pas dans le menu des habitants et des agents.
+- Vérifiée dans le navigateur (ordinateur, téléphone) ; commande de sauvegarde essayée sur une base MariaDB 10.6 jetable, restauration non essayée.
+- README de `ops`, `packaging`, `demo` et `doc` à jour. `AGENTS.md` de `demo` : les royaumes Keycloak ne sont plus partagés avec `ops`.
+- Écrit dans la page car non réglé dans `ops` : pas de certificat dans l'Ingress (déploiement en HTTPS pas encore essayé), volumes sur le disque d'un nœud
+  (512 Mo pour MariaDB), sauvegardes non automatiques.
+
+### 2026-12-26 : secrets et mots de passe Keycloak générés au déploiement d'`ops`
+
+- **Avant** : `ops` importait une base Keycloak publique, avec les clés privées des royaumes, le secret `moncompte` des deux clients et quatre comptes connus.
+- **Maintenant** : base vide. Keycloak crée ses tables et ses clés, puis importe deux royaumes minimaux (`resources/keycloak/realms/`).
+  Un Job crée le Secret `citelibre-keycloak-credentials` (deux secrets de clients, deux mots de passe d'administrateur) et ne change jamais une clé existante.
+- **Comptes** : plus de compte usager de test. `admin@citelibre.org` reste le premier agent, avec un mot de passe généré à changer à la première connexion.
+- **Données conservées, Secret perdu** : au démarrage, Keycloak reprend les nouveaux secrets des clients. Les mots de passe des comptes, eux, ne changent pas.
+- **Testé** sur un minikube jetable, supprimé ensuite : installation, réapplication du Job (Secret inchangé), clé supprimée puis recréée, destruction et
+  réinstallation sur les données conservées ; connexion agent et usager sur les trois applications avant et après. Envoi de mails non testé cette fois.
+- **Pièges** : `kubernetes.default.svc` n'est pas résolu avec `ndots: 2` (utiliser `kubernetes.default`) ; l'import de Keycloak ignore `temporary` sur un
+  mot de passe (utiliser `requiredActions`) ; l'attribut `$bundlebeeIgnoredLintingRules` d'un descripteur n'a pas d'effet sur le lint de Bundlebee 2.0.0,
+  la règle `read-secret-from-env-var` est donc ignorée dans tout `manifest.json`.
+- `demo` garde sa base publique et ses comptes connus : les royaumes d'`ops` n'en sont plus une copie.
 
 ### 2026-12-26 : création de compte des usagers, `ops` testé sur un cluster
 

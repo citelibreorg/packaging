@@ -42,6 +42,14 @@ L'état des PR est dans le [journal](JOURNAL-MIGRATION-V8.md).
 actuelles, le deuxième démarrage échoue ([LUT-36018](https://dev.lutece.paris.fr/bugtracker/issues/36018)). À remettre avec les versions
 corrigées.
 
+## Gabarits surchargés
+
+| Gabarit de Lutece | Applications | Pourquoi | À retirer |
+|---|---|---|---|
+| `skin/plugins/mylutece/includes/user_login_multi_include.html` (`plugin-mylutece` 5.1.0-beta-01) | toutes | lien du bouton « S'authentifier » mal formé | dès que le BOM embarque la version corrigée de `plugin-mylutece` |
+
+Une surcharge remplace le fichier entier : la comparer à celui du plugin à chaque changement de version du BOM.
+
 ## Vérifier un profil
 
 ```bash

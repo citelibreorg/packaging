@@ -1,0 +1,44 @@
+<#-- Copy of plugin-mylutece 5.1.0-beta-01 with the sign-in link of the button corrected ("&" instead of a second "?").
+     To delete once a release of plugin-mylutece with the fix is in the Lutece BOM. -->
+<@cTpl>
+<#if user?has_content>
+    <#assign userNameFamily = user.getUserInfo('user.name.family') >
+    <#if userNameFamily?has_content>
+        <#assign labelUserName = userNameFamily >
+    <#else>
+        <#assign userBusinessMail = user.getUserInfo('user.business-info.online.email') >
+        <#assign userHomeMail = user.getUserInfo('user.home-info.online.email') >
+        <#if userBusinessMail?has_content><#assign labelUserName = userBusinessMail ><#else><#assign labelUserName = userHomeMail > </#if>
+    </#if>
+    <@cBlock class='d-flex justify-content-start align-items-center text-align-start'>
+        <@cBtn href='${url_account}' class='link nav-link border-0 me-2' label='' params={"title": "#i18n{mylutece.user_login_include.labelWelcome}"}>
+            <@cIcon name='user' /> ${labelUserName!}
+        </@cBtn>
+        <#assign btnParamTitle = '#i18n{mylutece.user_login_include.labelLastLogin} : '>
+        <#if (user.getUserInfo('user.lastLogin'))?has_content>
+            <#assign btnParamTitle = btnParamTitle + user.getUserInfo('user.lastLogin')>    
+        <#else>
+            <#assign btnParamTitle = btnParamTitle + '#i18n{mylutece.user_login_include.labelNever}'>   
+        </#if>
+        <@cBtn href='${url_dologout}' class='link p-0 border-0 me-2' label='#i18n{mylutece.user_login_include.labelLogout}' btnClass='visually-hidden' params={"title": "#i18n{mylutece.user_login_include.labelLogout}", "data-bs-toggle": "tooltip", "data-bs-placement": "bottom"} >
+            <@cIcon name='logout' /> 
+        </@cBtn>
+    </@cBlock>      
+<#else>
+    <#if list_authentications?exists>
+        <#list list_authentications as authentication>
+            <#if !authentication.externalAuthentication>
+                <#if authentication.delegatedAuthentication>
+                    <@cBtn href='${authentication.doLoginUrl}${authentication.doLoginUrl?contains("?")?then("&","?")}auth_provider=${authentication.name}' class='outline-light' label=''>
+                        <@cIcon name='login' /> #i18n{mylutece.user_login_include.labelButton}<span class="visually-hidden"> ${authentication.authServiceName!}</span>
+                    </@cBtn>
+                <#else>
+                    <@cBtn href='${authentication.loginPageUrl}&auth_provider=${authentication.name}' class='link nav-link border-0' label=''>
+                        <@cIcon name='login' /> #i18n{mylutece.user_login_include.labelButton}<span class="visually-hidden"> ${authentication.authServiceName!}</span>
+                    </@cBtn>
+                </#if>
+            </#if>
+        </#list>
+    </#if>
+</#if>
+</@cTpl>

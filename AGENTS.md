@@ -6,8 +6,12 @@ CiteLibre packaging: assembles Lutece core + plugins (from the `dev.lutece.paris
 repositories) into three deployable services — `citelibre-rendezvous`,
 `citelibre-serviceez`, `citelibre-participez` — and builds their Docker images (Jib).
 There is **no application source code**: no Java files, nothing here compiles app code.
-Changes are pom profiles, Lutece webapp configuration (`webapp/WEB-INF`), Tomcat runtime
-configuration, and documentation.
+Changes are pom profiles, Lutece webapp configuration (`webapp/WEB-INF`), Open Liberty runtime
+configuration (`runtime/liberty`), and documentation.
+
+Branches: `migration-v8` is Lutece 8 (this file), `main` is Lutece 7 (Tomcat, versions pinned by
+hand). The plan and the progress of the migration are in `MIGRATION-V8.md` and
+`JOURNAL-MIGRATION-V8.md`: update the journal after each step.
 
 CiteLibre is split into three sibling repositories (usually cloned side by side):
 
@@ -25,54 +29,45 @@ Do not add compose files, SQL init scripts, k8s descriptors or e2e tests here.
   A `.sdkmanrc` can pin both locally: it is git-ignored, so a fresh clone has none.
   CI uses Java 21 Zulu.
 - **There is no `mvnw` wrapper in this repo.** Use `mvn`.
-  (`.github/workflows/docker.yml` references `./mvnw` which does not exist — that
-  workflow is a template, do not copy it as-is.)
-- CI (`.github/workflows/maven.yml`) builds only the `rendezvous` profile.
+- CI (`.github/workflows/maven.yml`) builds only the `rendezvous` profile. It cannot pass until the
+  artifacts built locally (see "Dependencies") are published.
 
 ## Build commands
 
 ```bash
 # A profile is mandatory: packaging is lutece-site, there is no default profile
 mvn package -Passembly,rendezvous         # also: serviceez, participez
-mvn package -Passembly,rendezvous,docker  # + local docker image via Jib (no daemon needed)
+mvn clean package -Passembly,rendezvous,docker  # + image in the local Docker daemon (Jib dockerBuild)
 ```
 
-- Output is the exploded dir `target/assembly/citelibre-<app>/apache-tomcat/`
-  (assembly format is `dir` only — no tarball). Jib image:
+- Output is the exploded webapp `target/citelibre-<app>/`. Jib image:
   `citelibre/packaging-<app>:<version>`, the name the tag workflow
   (`docker.yml`, tag `<app>-<version>`) pushes to Docker Hub.
 - The per-profile `citelibre.packaging.version` in `pom.xml` is the app/image version.
   When bumping it, also bump `CITELIBRE_IMAGE_VERSION` in the app's `.env` of the `demo`
-  repository (and the image version used by `ops`) — the serviceez `.env` in `demo`
-  (1.0.9) is stale vs its pom profile (1.0.2).
-- lutece-maven-plugin logs many `[ERROR] ... SQL files are not tagged for Liquibase ...`
-  lines during site-assembly. This is expected noise; the build still ends SUCCESS.
+  repository and the image version used by `ops`.
 - lutece-maven-plugin also reads local configuration from `~/lutece/conf/<artifactId>/`.
 - A license check (BSD 2-Clause header) runs in the `validate` phase of every build.
   New `.java/.xml/.properties/.yaml` files need the header; `mvn license:format` fixes it.
 
-## Dependencies — read `dependencies.md` first
+## Dependencies
 
-Lutece plugins declare open version ranges (`[x,)`) and the `luteceSnapshot` repository
-has snapshots enabled. Without pinning, Maven pulls Lutece 8 SNAPSHOTs (build failures)
-or very old versions that no longer exist:
+Details in `dependencies.md`.
 
-- Each app profile has a `dependencyManagement` block pinning every transitive open
-  range. **When adding a dependency with an open range, also pin it in that profile's
-  `dependencyManagement`** — a direct declaration alone does not stop Maven walking the
-  transitive ranges, and an exclusion only covers one graph edge.
-- The `type` in `dependencyManagement` must match the declaring pom
-  (`jar`, `lutece-plugin`, `lutece-core`).
-- Two SNAPSHOTs are intentional (`plugin-adminauthenticationoauth2`,
-  `module-workflow-notifygru-alert`): they only exist as SNAPSHOT — do not "fix" them.
-- Themes (`site-theme-citelibre` / `library-theme-citelibre`) use the **release**
-  (`citelibre.theme.version`). Do not go back to a SNAPSHOT: the published
-  `1.1.2-SNAPSHOT`s are stale and mismatched (the site-theme one lacks
-  `skin/themes/theme_citelibre_commons.html`, required by the library-theme plugin
-  descriptor → HTTP 500 on every page). `theme-citelibre`'s `develop_core8` branch
-  (2.0.0-SNAPSHOT) targets Lutece 8, not this packaging.
-- Verify resolution with `mvn dependency:tree -Dverbose -Passembly,<profil>` and
-  `mvn dependency:list -Passembly,<profil>`.
+- The versions come from the Lutece BOM (`lutece.bom.version`, imported in `dependencyManagement`).
+  Moving to another Lutece release: change this property and the parent version, then check the
+  theme templates, the configuration overrides and the SQL dumps of `demo` and `ops`.
+- Each profile is a Lutece starter (`appointment-starter` or `forms-starter`) plus the extra
+  plugins of the service, **without a version** when the BOM manages them.
+- Only what is outside the BOM has a version property (theme, admin OAuth2 plugin, cartography).
+  An override must be declared **before** the BOM import to win.
+- The SNAPSHOTs are intentional: they are not published yet and are built locally
+  (`mvn install`). Replace each of them by its release as soon as it is out.
+- The PDF export modules are excluded from `forms-starter` (LUT-36018, see the comment in `pom.xml`).
+- Lutece 8.1 templates escape by default, and the `params` of a macro is a map: check it in every
+  module taken outside the BOM.
+- Verify resolution with `mvn dependency:tree -Passembly,<profile>` and
+  `mvn dependency:list -Passembly,<profile>`.
 
 ## Running the images
 
@@ -83,11 +78,14 @@ Kubernetes deployment in the `ops` repository. See their `AGENTS.md`.
 
 - `citelibre-documentation/` is a standalone Maven project (yupiik-tools minisite /
   AsciiDoc for citelibre.org), not part of the root build.
-- Per-app layout: `webapp/` (Lutece webapp, incl. `WEB-INF` config), `runtime/conf/`
-  (Tomcat `context.xml`/`server.xml` overrides), `runtime/descriptors/tomcat.xml`
-  (assembly descriptor).
-- Docker Hub publishing is driven by `docker.yml` on tags matching `*/x.y.z.w`
-  (Jib push) — currently broken because of the missing `./mvnw`.
+- Per-app layout: `citelibre-<app>/webapp/` (overrides of the Lutece webapp, incl. `WEB-INF/conf`
+  and `WEB-INF/plugins/plugins.dat`, the plugins enabled at the first start).
+- `runtime/liberty/` (`server.xml`, `server.env`) is shared by the three applications. Only `@...@`
+  is filtered by Maven: `${...}` belongs to Liberty. The datasource is `jdbc/portal`.
+- The database schema is created and upgraded by Liquibase at startup. Taking over a Lutece 7
+  database: `REPRISE-BASE-V7.md`.
+- Docker Hub publishing is driven by `docker.yml` on tags `<app>-<version>`, for instance
+  `rendezvous-3.0.0` or `rendezvous-3.0.0-beta-01`.
 
 ## Community files
 

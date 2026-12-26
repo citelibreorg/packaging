@@ -97,7 +97,7 @@ To build the *RendezVous* packaging, you need to run:
 mvn clean package -Passembly,rendezvous
 ----
 
-The exploded webapp is generated in `target/assembly/citelibre-rendezvous/apache-tomcat/`.
+The exploded webapp is generated in `target/citelibre-rendezvous/`.
 
 To build the local docker image you need to run
 

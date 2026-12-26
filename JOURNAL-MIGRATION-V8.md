@@ -20,12 +20,12 @@ récentes en haut.
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
 | `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris, poussé (`e960aea`) ; release Docker Hub v8 à faire |
 | Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, poussée (`472480d`), publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) |
-| WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`27254d9`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
+| WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Suivi des PR chez Lutece
 
-État relevé le 25/12/2026 : sur onze PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), sept sont ouvertes.
+État relevé le 25/12/2026, plus la PR #48 du 26/12 : sur douze PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), huit sont ouvertes.
 Aucune version publiée ne contient encore ces quatre correctifs.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
@@ -41,6 +41,7 @@ Aucune version publiée ne contient encore ces quatre correctifs.
 | `module-cartography-solr` | carte sans jQuery : recherche d'adresse, messages, bouton | [LUT-36366](https://dev.lutece.paris.fr/bugtracker/issues/36366) | [#16](https://github.com/lutece-platform/lutece-carto-module-cartography-solr/pull/16) | 23/12 | In Review |
 | `module-mylutece-oauth2` | bouton de connexion absent après un redémarrage | [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368) | [#11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) | 23/12 | In Review, **PR fusionnée le 24/12** (`605a128`), cible 3.1.0 |
 | `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | **PR fusionnée le 25/12** (`734a438`), cible 4.0.1 |
+| `plugin-mylutece` | lien du bouton « S'authentifier » mal formé | [LUT-36413](https://dev.lutece.paris.fr/bugtracker/issues/36413) | [#48](https://github.com/lutece-platform/lutece-auth-plugin-mylutece/pull/48) | 26/12 | Recorded |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « Approved » le 24/12), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -50,13 +51,16 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 - **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
   demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
+  Refusé deux fois le 26/12. Deux commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8) et
+  `94ba5bd` (bouton « S'authentifier »).
 - **WonSaaGa, à voir avec Philippe Bareille** : données de test à retirer de la base v7 de `main` (la branche v8 ne les contient plus) ;
   thèmes Keycloak de la ville (`keycloak_themes/`) gardés mais pas encore essayés avec Keycloak 26.8.4 ; adresse de contact de `SECURITY.md`.
 - **WonSaaGa, reprise de la base v7** : la branche v8 part de la base de démonstration de Particip'EZ, pas des données du site v7. Si un site v7
   est en service, suivre [REPRISE-BASE-V7.md](REPRISE-BASE-V7.md).
 
 - **Bouton « S'authentifier » cassé quand il s'affiche (`plugin-mylutece`)** : contourné chez nous par une surcharge du gabarit (voir
-  [dependencies.md](dependencies.md)). Correctif prêt pour Lutece, ticket et PR à ouvrir. Retirer la surcharge quand le BOM embarquera la version corrigée.
+  [dependencies.md](dependencies.md)). Correctif proposé à Lutece ([LUT-36413](https://dev.lutece.paris.fr/bugtracker/issues/36413)),
+  [PR #48](https://github.com/lutece-platform/lutece-auth-plugin-mylutece/pull/48) ouverte le 26/12. Retirer la surcharge quand le BOM embarquera la version corrigée.
 - **Déconnexion : un clic de confirmation** depuis Keycloak 26.8.4 (« Do you want to log out? »), faute d'`id_token_hint` dans l'adresse de
   déconnexion. Côté usager, `module-mylutece-oauth2` sait l'envoyer (`page=oauth2&action=dologout`) : à essayer. Rien de tel vu côté agent.
 
@@ -158,7 +162,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 - **Cause** : `plugin-mylutece` ajoute `?auth_provider=...` à l'adresse de connexion, qui contient déjà un `?` avec `module-mylutece-oauth2`.
   Le clic menait à `ERROR_UNKNOWN_DATA_CLIENT`. Même défaut dans la portlet de connexion.
-- **Chez Lutece** : les deux gabarits corrigés sur `develop`, avec un test qui échoue sans le correctif. Ticket et PR à ouvrir.
+- **Chez Lutece** : les deux gabarits corrigés sur `develop`, avec un test qui échoue sans le correctif. Ticket
+  [LUT-36413](https://dev.lutece.paris.fr/bugtracker/issues/36413), [PR #48](https://github.com/lutece-platform/lutece-auth-plugin-mylutece/pull/48) ouverte vers `develop`.
 - **Chez nous, en attendant** : gabarit du bouton surchargé dans les trois applications et dans `wonsaaga`. Images reconstruites, démo mise à
   jour. Vérifié sur les quatre sites : clic, connexion, retour sur la page de départ.
 - Le bouton reste absent après un redémarrage jusqu'à la première connexion (LUT-36368, corrigé chez Lutece, version attendue).
@@ -959,7 +964,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, suivre les sept PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, suivre les huit PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

@@ -18,14 +18,14 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12, à pousser) ; release Docker Hub v8 à faire |
-| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes ajoutée (`a33fa72`, 26/12, à pousser) |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; release Docker Hub v8 à faire |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes ajoutée (`a33fa72`, 26/12) |
 | WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Suivi des PR chez Lutece
 
-État relevé le 25/12/2026, plus la PR #48 du 26/12 : sur douze PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), huit sont ouvertes.
+État relevé le 25/12/2026, plus la PR #48 du 26/12 et la PR #30 du 29/12 : sur treize PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), neuf sont ouvertes.
 Aucune version publiée ne contient encore ces quatre correctifs.
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
@@ -42,6 +42,7 @@ Aucune version publiée ne contient encore ces quatre correctifs.
 | `module-mylutece-oauth2` | bouton de connexion absent après un redémarrage | [LUT-36368](https://dev.lutece.paris.fr/bugtracker/issues/36368) | [#11](https://github.com/lutece-platform/lutece-auth-module-mylutece-oauth2/pull/11) | 23/12 | In Review, **PR fusionnée le 24/12** (`605a128`), cible 3.1.0 |
 | `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | **PR fusionnée le 25/12** (`734a438`), cible 4.0.1 |
 | `plugin-mylutece` | lien du bouton « S'authentifier » mal formé | [LUT-36413](https://dev.lutece.paris.fr/bugtracker/issues/36413) | [#48](https://github.com/lutece-platform/lutece-auth-plugin-mylutece/pull/48) | 26/12 | Recorded |
+| `plugin-oauth2` | langue de l'application envoyée à Keycloak (`ui_locales`) | [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674) | [#30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) | 29/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « Approved » le 24/12), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -49,10 +50,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Points ouverts
 
-- **Parcours de compte en français et en anglais, usagers et agents** (demandé par Loris le 26/12) : la langue doit suivre celle de l'application
-  (RendezVous, ServiceEZ, Particip'EZ, WonSaaGa). Aujourd'hui Keycloak suit la langue du navigateur, avec le français par défaut, et
-  seulement pour les usagers. À faire : activer les deux langues pour les agents ; transmettre la langue de l'application à Keycloak
-  (paramètre standard `ui_locales`), que `plugin-oauth2` n'envoie pas, donc une PR chez Lutece ; vérifier la langue des mails.
+- **Parcours de compte en français et en anglais** : réglé dans les realms le 29/12 (voir le journal). Restent la fusion et la publication de
+  la [PR #30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) sur `plugin-oauth2` (`ui_locales`, [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674)), utile surtout pour un site limité à une seule langue ; et la langue du back office d'un nouvel agent,
+  toujours le français à la création du compte (`plugin-adminauthenticationoauth2` ne reprend pas la langue de la connexion).
 - **Aide publique en français et en anglais** (demandé par Loris le 26/12), avec un bouton pour changer de langue. Les captures d'écran sont à refaire en anglais.
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
@@ -169,6 +169,21 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-29 : parcours de compte en français et en anglais
+
+- **Realm des agents** (`ops` et `demo`) : anglais et français activés, français par défaut, comme pour les usagers. Une démo déjà installée garde
+  son ancien réglage : le dump n'est lu qu'à la création de la base.
+- **`plugin-oauth2`** : `CallbackHandler` envoie la langue de l'application à Keycloak (`ui_locales`), sauf si l'adresse de connexion la donne
+  déjà (`complementary_parameter`) : Keycloak refuse un paramètre envoyé deux fois. Un seul changement pour les usagers et les agents. 53 tests sur 53.
+  Ticket [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674) posté par Loris le 29/12, [PR #30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) ouverte le même jour (`47a57d9`).
+- **Ce que la PR apporte** : les applications suivent déjà la langue du navigateur (aucun sélecteur de langue pour les usagers), donc Keycloak et
+  l'application sont en général d'accord sans elle. Elle compte quand le site est limité à une langue : site en français seul et navigateur en
+  anglais, la connexion s'affichait en anglais.
+- **Mails** : l'inscription enregistre la langue du compte, qui sert ensuite pour tous ses mails, même si le site est affiché dans une autre langue.
+  L'invitation d'un agent suit la langue choisie à la création de son compte dans Keycloak, le français sinon (ajouté à l'aide).
+- **Testé** sur un banc jetable, supprimé : realms d'`ops` importés, dump de `demo`, RendezVous avec le plugin corrigé ; connexion d'un usager, d'un
+  nouvel agent et de l'administrateur dans les deux langues, inscription, mot de passe oublié, invitation. Thème de connexion : rien à changer.
 
 ### 2026-12-26 : page d'exploitation dans la documentation publique
 

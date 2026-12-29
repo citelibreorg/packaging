@@ -57,7 +57,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
   parcours de création depuis le back office, qui demande un développement.
-- **Pile de monitoring pour Kubernetes** (demandé par Loris le 26/12) : déployable à part, dans un namespace dédié. À cadrer.
+- **Monitoring d'`ops`, suite** : étape 1 faite le 29/12 (métriques, alertes, tableaux de bord). Étape 2 à décider : regrouper les journaux
+  (Loki), avec leur durée de conservation et qui peut les lire. Les alveoli de monitoring fournis par Bundlebee (`prometheus-simple`,
+  `grafana-simple`, `loki-simple`) sont des installations de développement ; une mise à jour chez Yupiik serait utile, à décider.
 - **`ops` avant une production** : HTTPS à essayer, volumes à adapter (disque d'un nœud, 512 Mo pour MariaDB), sauvegardes à planifier.
 - **Mots de passe d'`ops` encore par défaut** : MariaDB (`root` / `citelibre`), à surcharger au déploiement. À générer aussi, comme ceux de Keycloak ?
 
@@ -169,6 +171,19 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-29 : monitoring d'`ops`, étape 1
+
+- **Alveolus `citelibre-monitoring`**, déployé à part dans son propre namespace : Prometheus (15 jours de métriques), Alertmanager (alertes par
+  mail), Grafana (quatre tableaux de bord, non publié, mot de passe généré) et les exporteurs (pods, serveur, adresses publiques, MariaDB,
+  Elasticsearch, Solr). Droits en lecture seule. Textes en français ou en anglais (`citelibre-monitoring.language`).
+- **`packaging`** : `OTEL_SDK_DISABLED=true` retiré du `server.env` de Liberty, il écrasait le réglage du conteneur. La télémétrie reste désactivée
+  par défaut dans `ops` (`citelibre.telemetry.disabled`). **Les images sont à reconstruire** pour en profiter.
+- **Défauts d'`ops` trouvés grâce au monitoring, corrigés** : Solr occupait 95 % de sa mémoire autorisée au repos (limite passée de 768 Mo à 1 Go)
+  et MariaDB 84 % (de 256 à 512 Mo) ; le job d'initialisation restait bloqué si MariaDB redémarrait pendant un redéploiement.
+- **Testé** sur un minikube jetable : installation, redéploiement par-dessus, 14 tests des règles, arrêt réel des trois bases (deux mails clairs,
+  les alertes qui en découlent sont retenues). Pas testé : HTTPS, plusieurs serveurs, un vrai serveur de mail.
+- **Documentation publique** : partie « Surveiller le site » dans la page d'exploitation.
 
 ### 2026-12-29 : parcours de compte en français et en anglais
 

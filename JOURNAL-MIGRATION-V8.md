@@ -92,10 +92,9 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   À décider avec le choix du service d'adresse ci-dessous.
 - **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
   Une ville en production doit prévoir un autre fournisseur de tuiles.
-- **Menu de langue des pages usager : Google Traduction, à décider.** Le thème propose dix langues et passe par Google (`translate.google.com`), même
-  pour un visiteur français. Avec un navigateur dans une autre langue, la page est traduite toute seule : son texte part chez Google, récapitulatifs avec nom
-  et adresse mail compris, sans demander l'accord du visiteur. La première page reste blanche environ 3 secondes, le temps de la traduction (mesuré le 29/12).
-  Pistes : ne traduire qu'après un clic, retirer le menu, ou un autre service. Réglage du thème : `portal.theme.site_property.menu.translate.langs.textblock`.
+- **Menu de langue des pages usager (Google Traduction)** : corrigé dans `theme-citelibre` le 29/12 (voir le journal). Restent les images à reconstruire, et le
+  même changement à proposer dans `lutece-core` : le défaut y est encore sur `develop` (`translation.ftl`), avec neuf langues activées par défaut sur toute
+  nouvelle base. Retirer notre copie du fichier quand le core l'aura.
 - **Textes de Lutece encore en français avec un navigateur anglais** (vus le 29/12 sans Google) : jours et mois du calendrier de prise de rendez-vous,
   message de fin d'un formulaire, titre de la liste des rendez-vous à la première visite, « Fil d'ariane horizontal » dans le BO. À signaler chez Lutece.
 - **Vu dans la console du navigateur, non corrigé** : `site.webmanifest` répond 404.
@@ -175,6 +174,18 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-29 : plus rien chez Google sans l'accord du visiteur (`theme-citelibre` `a93f155`, `doc` `6c80ba8`)
+
+- **Avant** : le menu de langue du core chargeait Google Traduction sur chaque page, pour tous. Avec un navigateur dans une autre langue que le français,
+  la traduction démarrait seule : le nom, le prénom et l'adresse mail d'un récapitulatif partaient chez Google, et la première page restait blanche 3 secondes.
+- **Maintenant** (`theme-citelibre`, `macros/components/javascript/translation.ftl`, qui remplace celui du core) : rien n'est chargé depuis Google tant que le
+  visiteur n'a pas choisi une langue. Le menu prévient avant le choix. Choisir de nouveau « Français » arrête tout. Google injoignable : la page s'affiche
+  tout de suite, sans traduction.
+- **Conséquence** : un visiteur anglophone voit les textes de Lutece en anglais, et ceux de la ville dans leur langue d'origine tant qu'il n'a pas choisi « English ».
+- **Testé** sur une copie jetable de la démo, supprimée : aucune requête vers Google sans clic (navigateurs anglais, allemand et français, prise de rendez-vous
+  jusqu'au récapitulatif), traduction au premier clic, choix gardé d'une page et d'une application à l'autre, retour au français, téléphone, mode sombre.
+- Aide publique mise à jour (« Changer de langue »).
 
 ### 2026-12-29 : aide publique en français et en anglais (`doc` `0e3a08c`)
 

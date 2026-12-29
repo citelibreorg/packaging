@@ -25,8 +25,9 @@ récentes en haut.
 
 ## Suivi des PR chez Lutece
 
-État relevé le 25/12/2026, plus la PR #48 du 26/12 et la PR #30 du 29/12 : sur treize PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), neuf sont ouvertes.
-Aucune version publiée ne contient encore ces quatre correctifs.
+État relevé le 25/12/2026, plus la PR #48 du 26/12 et les PR #30 et #1009 du 29/12 : sur quatorze PR vers `develop`, **quatre sont fusionnées** (#94, #11, #1008 et #9), dix sont ouvertes.
+Aucune version publiée relevée ne contient encore ces quatre correctifs. `lutece-core` 8.1.0, publié le 29/12, est parti de la 8.1.0-beta-01 :
+il ne contient pas la #1008, présente sur `develop` (8.1.1-SNAPSHOT).
 
 | Module | Sujet | Ticket | PR | Ouverte le | Statut du ticket |
 |---|---|---|---|---|---|
@@ -43,6 +44,7 @@ Aucune version publiée ne contient encore ces quatre correctifs.
 | `module-elasticdata-appointment` | envoi automatique des rendez-vous vers Elasticsearch | [LUT-36374](https://dev.lutece.paris.fr/bugtracker/issues/36374) | [#9](https://github.com/lutece-secteur-public/gru-module-elasticdata-appointment/pull/9) | 23/12 | **PR fusionnée le 25/12** (`734a438`), cible 4.0.1 |
 | `plugin-mylutece` | lien du bouton « S'authentifier » mal formé | [LUT-36413](https://dev.lutece.paris.fr/bugtracker/issues/36413) | [#48](https://github.com/lutece-platform/lutece-auth-plugin-mylutece/pull/48) | 26/12 | Recorded |
 | `plugin-oauth2` | langue de l'application envoyée à Keycloak (`ui_locales`) | [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674) | [#30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) | 29/12 | In Review |
+| `lutece-core` | traduction Google : rien n'est envoyé sans le choix du visiteur | [LUT-36897](https://dev.lutece.paris.fr/bugtracker/issues/36897) | [#1009](https://github.com/lutece-platform/lutece-core/pull/1009) | 29/12 | In Review |
 
 Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-cartography-solr` 2.0.1
 ([LUT-33273](https://dev.lutece.paris.fr/bugtracker/issues/33273) fermé, [LUT-31568](https://dev.lutece.paris.fr/bugtracker/issues/31568) « Approved » le 24/12), `module-workflow-formstopdf` 2.1.0-beta-02 et
@@ -174,6 +176,17 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-29 : correction de la traduction Google proposée à `lutece-core` (LUT-36897, PR #1009)
+
+- **Même correction que dans `theme-citelibre`**, pour le thème par défaut du core : rien ne part chez Google sans un choix du visiteur. La traduction
+  automatique reste possible par une propriété du site, désactivée par défaut.
+  Ticket [LUT-36897](https://dev.lutece.paris.fr/bugtracker/issues/36897), [PR #1009](https://github.com/lutece-platform/lutece-core/pull/1009) ouverte par Loris.
+- **Testé** : suite complète du core (1557 tests, 0 échec, 1 ignoré) et site jetable avec le thème par défaut, option désactivée puis activée depuis le
+  back office. Après un changement de l'option, il faut vider le cache des pages : l'accueil gardait l'ancien réglage.
+- Une fois la correction publiée dans le core, retirer la copie de `translation.ftl` dans `theme-citelibre`.
+- **Aide publique** : Chrome affiche « Site dangereux » (hameçonnage) sur les pages de GitHub Pages, pas Firefox. Les fichiers en ligne sont identiques à
+  ceux du dépôt. Faux positif signalé à Google, réponse attendue.
 
 ### 2026-12-29 : plus rien chez Google sans l'accord du visiteur (`theme-citelibre` `a93f155`, `doc` `6c80ba8`)
 
@@ -1068,7 +1081,7 @@ Test local de l'image `citelibre/packaging-serviceez:2.0.0-beta-01-SNAPSHOT` ave
 
 ## Prochaines étapes
 
-1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, suivre les huit PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
+1. Proposer chez Lutece la correction des gabarits de carte pour le core 8.1, suivre les dix PR restantes (tableau « Suivi des PR chez Lutece ») et demander la publication des modules à l'équipe Lutece.
 2. Reporter la décision D7 et confirmer le Nexus du thème ; publier `site-theme-citelibre` 2.0.0-beta-01.
 3. `ops` : release Docker Hub des images v8 des trois applications.
 4. Réintégrer `module-workflow-formstopdf` et `htmltopdf` dans ServiceEZ dès les betas corrigées

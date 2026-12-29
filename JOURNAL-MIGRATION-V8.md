@@ -18,8 +18,8 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; monitoring facultatif, étape 1 (`4e35235`, 29/12) ; release Docker Hub v8 à faire |
-| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes (`a33fa72`, 26/12), partie « Surveiller le site » (`849a1ee`, 29/12) ; en français et en anglais depuis le 29/12 |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; monitoring facultatif : métriques et alertes (`4e35235`, 29/12), journaux et traces (`cc0b232`, 30/12) ; release Docker Hub v8 à faire |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes (`a33fa72`, 26/12), partie « Surveiller le site » (`849a1ee`, 29/12), journaux et traces (`71ea6cb`, 30/12) ; en français et en anglais depuis le 29/12 |
 | WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), télémétrie activable (`8e71f60`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
@@ -58,9 +58,13 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
   parcours de création depuis le back office, qui demande un développement.
-- **Monitoring d'`ops`, suite** : étape 1 faite le 29/12 (métriques, alertes, tableaux de bord). Étape 2 à décider : regrouper les journaux
-  (Loki), avec leur durée de conservation et qui peut les lire. Les alveoli de monitoring fournis par Bundlebee (`prometheus-simple`,
+- **Monitoring d'`ops`, suite** : métriques, alertes, journaux et traces faits (29 et 30/12). À voir avec la ville : la durée de conservation des
+  journaux (14 jours par défaut) et qui peut les lire, ils peuvent contenir des données personnelles. Pour aller plus loin, l'agent Java
+  d'OpenTelemetry donnerait les requêtes SQL et relierait une page à son passage par Keycloak : pas essayé. Les alveoli de monitoring fournis par Bundlebee (`prometheus-simple`,
   `grafana-simple`, `loki-simple`) sont des installations de développement ; une mise à jour chez Yupiik serait utile, à décider.
+- **Open Liberty perd la trace des pages en erreur 500** (26.0.0.11, vu le 30/12) : son filtre de télémétrie ne termine pas la trace quand la page finit par une
+  exception. Contourné dans `ops` : ces pages sont lues dans les journaux. À signaler au projet Open Liberty, à décider.
+- **Bases d'`ops` sans contrôle de santé** : MariaDB et Elasticsearch n'ont ni `startupProbe` ni `readinessProbe` (Solr en a un depuis le 30/12). À ajouter ?
 - **`ops` avant une production** : HTTPS à essayer, volumes à adapter (disque d'un nœud, 512 Mo pour MariaDB), sauvegardes à planifier.
 - **Mots de passe d'`ops` encore par défaut** : MariaDB (`root` / `citelibre`), à surcharger au déploiement. À générer aussi, comme ceux de Keycloak ?
 
@@ -176,6 +180,27 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   n'apparaît donc pas dans le BO.
 
 ## Journal
+
+### 2026-12-30 : monitoring d'`ops`, étape 2, journaux et traces (`ops` `59610e0` `cc0b232`, `doc` `71ea6cb`)
+
+- **Ajoutés à `citelibre-monitoring`** : Loki (journaux, 14 jours), Tempo (traces, 3 jours) et Alloy, qui reçoit tout et le trie. Outils open source
+  uniquement, envoi de statistiques à leurs éditeurs coupé. Loki et Tempo ne sont joignables que par le monitoring (NetworkPolicy).
+- **Le lien entre les trois** : une ligne de journal mène à la page demandée et aux autres messages de la même demande, une page à ses messages, un point
+  d'une courbe à sa page. Rien à changer dans le code de Lutece : Open Liberty écrit déjà le numéro de la demande.
+- **Nouveau tableau de bord « journaux et traces »** : erreurs, mails non envoyés, pages en erreur avec leur cause, pages de plus d'une seconde.
+  Nouvelle alerte quand une application n'arrive plus à envoyer ses mails.
+- **Toujours désactivé par défaut** : `citelibre.telemetry.disabled=false` l'active pour les applications et pour Keycloak.
+- **Données personnelles** : retirées des traces (paramètres des adresses, IP, comptes, sessions). Les journaux peuvent en garder : IP et compte d'une
+  connexion ratée, texte saisi par un visiteur.
+- **Défaut trouvé dans Open Liberty** : pas de trace pour une page en erreur 500 (voir les points ouverts). Le tableau « Pages en erreur » lit donc les journaux.
+- **Défaut de l'étape 1 trouvé et corrigé : le monitoring pouvait bloquer Solr.** Si l'exporteur demande ses mesures pendant que Solr 9.1.1 charge son
+  index, les deux s'attendent et la recherche reste en panne jusqu'au prochain redémarrage. Vu une fois lors d'un redéploiement, confirmé par l'état des fils
+  d'exécution de Solr, pas reproduit en 16 redémarrages. Solr a maintenant un contrôle de démarrage (`startupProbe`) : aucune demande ne lui parvient avant que l'index soit prêt,
+  et il est relancé s'il se fige. Vérifié dans les deux cas.
+- **Coût mesuré** : environ 200 Mo de mémoire au repos et 320 Mo en charge pour les trois outils, 0,5 à 1,3 ms de plus par page.
+- **Testé** sur un minikube jetable avec des visites simulées, en français et en anglais : installation, redéploiement, liens cliqués dans Grafana,
+  mail d'alerte reçu, coupure de MariaDB, 300 traces relues sans donnée personnelle, télémétrie désactivée. Pas testé : HTTPS, plusieurs serveurs, un vrai serveur de mail.
+- **Documentation publique** : partie « Journaux et traces » dans la page d'exploitation, en français et en anglais, avec sa capture.
 
 ### 2026-12-29 : correction de la traduction Google proposée à `lutece-core` (LUT-36897, PR #1009)
 

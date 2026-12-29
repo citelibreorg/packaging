@@ -65,8 +65,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 - **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
   demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
-  Refusé deux fois le 26/12. Deux commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8) et
-  `94ba5bd` (bouton « S'authentifier »).
+  Refusé deux fois le 26/12. Trois commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8),
+  `94ba5bd` (bouton « S'authentifier ») et `8e71f60` (télémétrie activable, 29/12 ; image à reconstruire).
 - **WonSaaGa, à voir avec Philippe Bareille** : données de test à retirer de la base v7 de `main` (la branche v8 ne les contient plus) ;
   thèmes Keycloak de la ville (`keycloak_themes/`) gardés mais pas encore essayés avec Keycloak 26.8.4 ; adresse de contact de `SECURITY.md`.
 - **WonSaaGa, reprise de la base v7** : la branche v8 part de la base de démonstration de Particip'EZ, pas des données du site v7. Si un site v7
@@ -178,7 +178,8 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   mail), Grafana (quatre tableaux de bord, non publié, mot de passe généré) et les exporteurs (pods, serveur, adresses publiques, MariaDB,
   Elasticsearch, Solr). Droits en lecture seule. Textes en français ou en anglais (`citelibre-monitoring.language`).
 - **`packaging`** : `OTEL_SDK_DISABLED=true` retiré du `server.env` de Liberty, il écrasait le réglage du conteneur. La télémétrie reste désactivée
-  par défaut dans `ops` (`citelibre.telemetry.disabled`). **Les images sont à reconstruire** pour en profiter.
+  par défaut dans `ops` (`citelibre.telemetry.disabled`). Les trois images ont été reconstruites en local le
+  29/12, et l'envoi des métriques vérifié sur chacune ; publication sur Docker Hub à faire.
 - **Défauts d'`ops` trouvés grâce au monitoring, corrigés** : Solr occupait 95 % de sa mémoire autorisée au repos (limite passée de 768 Mo à 1 Go)
   et MariaDB 84 % (de 256 à 512 Mo) ; le job d'initialisation restait bloqué si MariaDB redémarrait pendant un redéploiement.
 - **Testé** sur un minikube jetable : installation, redéploiement par-dessus, 14 tests des règles, arrêt réel des trois bases (deux mails clairs,

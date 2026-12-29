@@ -18,9 +18,9 @@ récentes en haut.
 | `module-workflow-forms-carto-unittree` (D2) | fork `lobtx` / `migration-v8` | 🟡 [LUT-36353](https://dev.lutece.paris.fr/bugtracker/issues/36353), migré le 23/12 (2.0.0-SNAPSHOT), 5/5, testé sur un site v8 avec Solr (22/22) ; [PR #1](https://github.com/lutece-platform/lutece-wf-module-workflow-forms-carto-unittree/pull/1) ouverte vers `develop` le 23/12, en attente de revue ; [étude carto](ETUDE-CARTO.md) commencée |
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
-| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; release Docker Hub v8 à faire |
-| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes ajoutée (`a33fa72`, 26/12) |
-| WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
+| `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; monitoring facultatif, étape 1 (`4e35235`, 29/12) ; release Docker Hub v8 à faire |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes (`a33fa72`, 26/12), partie « Surveiller le site » (`849a1ee`, 29/12) ; en français et en anglais depuis le 29/12 |
+| WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), télémétrie activable (`8e71f60`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
 ## Suivi des PR chez Lutece
@@ -53,7 +53,6 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **Parcours de compte en français et en anglais** : réglé dans les realms le 29/12 (voir le journal). Restent la fusion et la publication de
   la [PR #30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) sur `plugin-oauth2` (`ui_locales`, [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674)), utile surtout pour un site limité à une seule langue ; et la langue du back office d'un nouvel agent,
   toujours le français à la création du compte (`plugin-adminauthenticationoauth2` ne reprend pas la langue de la connexion).
-- **Aide publique en français et en anglais** (demandé par Loris le 26/12), avec un bouton pour changer de langue. Les captures d'écran sont à refaire en anglais.
 - **Comptes des agents, pistes** (l'invitation par mail depuis Keycloak suffit pour l'instant, avis de Loris) : profils métier prêts à l'emploi
   pour donner les droits en une fois ; double authentification avant une production ; annuaire de la ville (LDAP, Entra ID) ou ProConnect ;
   parcours de création depuis le back office, qui demande un développement.
@@ -65,7 +64,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 - **WonSaaGa, accès au dépôt** : le push de `migration-v8` est refusé (« Write access to repository not granted »). Accès en écriture à
   demander à Philippe Bareille ou à un administrateur de `citelibreorg`. Pas de PR par un fork en attendant : elle ne pourrait viser que `main` (v7).
-  Refusé deux fois le 26/12. Trois commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8),
+  Refusé deux fois le 26/12, puis le 29/12. Trois commits attendent en local, à pousser dès que l'accès est ouvert : `27254d9` (passage en v8),
   `94ba5bd` (bouton « S'authentifier ») et `8e71f60` (télémétrie activable, 29/12 ; image à reconstruire).
 - **WonSaaGa, à voir avec Philippe Bareille** : données de test à retirer de la base v7 de `main` (la branche v8 ne les contient plus) ;
   thèmes Keycloak de la ville (`keycloak_themes/`) gardés mais pas encore essayés avec Keycloak 26.8.4 ; adresse de contact de `SECURITY.md`.
@@ -93,8 +92,13 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   À décider avec le choix du service d'adresse ci-dessous.
 - **Fournisseur de fond de carte pour la production** : les serveurs d'OpenStreetMap sont tenus par des bénévoles et leur usage est limité.
   Une ville en production doit prévoir un autre fournisseur de tuiles.
-- **Vu dans la console du navigateur, non corrigé** : les pages usager appellent Google Translate (`translate.googleapis.com`), et
-  `site.webmanifest` répond 404.
+- **Menu de langue des pages usager : Google Traduction, à décider.** Le thème propose dix langues et passe par Google (`translate.google.com`), même
+  pour un visiteur français. Avec un navigateur dans une autre langue, la page est traduite toute seule : son texte part chez Google, récapitulatifs avec nom
+  et adresse mail compris, sans demander l'accord du visiteur. La première page reste blanche environ 3 secondes, le temps de la traduction (mesuré le 29/12).
+  Pistes : ne traduire qu'après un clic, retirer le menu, ou un autre service. Réglage du thème : `portal.theme.site_property.menu.translate.langs.textblock`.
+- **Textes de Lutece encore en français avec un navigateur anglais** (vus le 29/12 sans Google) : jours et mois du calendrier de prise de rendez-vous,
+  message de fin d'un formulaire, titre de la liste des rendez-vous à la première visite, « Fil d'ariane horizontal » dans le BO. À signaler chez Lutece.
+- **Vu dans la console du navigateur, non corrigé** : `site.webmanifest` répond 404.
 - **Base v7 reprise** : elle garde `Referrer-Policy: no-referrer`, donc une carte bloquée. À changer à la main après la reprise
   (table `core_admin_security_header`, valeur `strict-origin-when-cross-origin`).
 - **Bouton « S'authentifier » absent après un redémarrage (`module-mylutece-oauth2` v8)** : le mode de connexion ne s'enregistre
@@ -172,6 +176,16 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Journal
 
+### 2026-12-29 : aide publique en français et en anglais (`doc` `0e3a08c`)
+
+- **Huit pages en anglais** dans `doc/site/en/`, mêmes noms de fichiers et mêmes ancres que les pages françaises. Un bouton « EN » / « FR », à côté du
+  soleil / lune, ouvre la même page à la même partie. C'est un simple lien : il marche aussi sans JavaScript.
+- **Captures refaites en anglais**, sur une copie jetable de la démo (données fictives traduites) et sur un minikube jetable pour le monitoring. Les libellés
+  cités sont ceux des applications en anglais.
+- **Complété dans les deux langues** : changer de langue (et ce que fait Google), langue des pages de connexion et des mails du compte, langue de l'espace agent
+  (« Gestion des utilisateurs », crayon, langue ; réglage propre à chaque application).
+- **Vérifié** dans un navigateur, avec l'image nginx de l'aide : liens, ancres, images, bascule, mode sombre gardé, téléphone, sans JavaScript.
+
 ### 2026-12-29 : monitoring d'`ops`, étape 1
 
 - **Alveolus `citelibre-monitoring`**, déployé à part dans son propre namespace : Prometheus (15 jours de métriques), Alertmanager (alertes par
@@ -193,7 +207,7 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **`plugin-oauth2`** : `CallbackHandler` envoie la langue de l'application à Keycloak (`ui_locales`), sauf si l'adresse de connexion la donne
   déjà (`complementary_parameter`) : Keycloak refuse un paramètre envoyé deux fois. Un seul changement pour les usagers et les agents. 53 tests sur 53.
   Ticket [LUT-36674](https://dev.lutece.paris.fr/bugtracker/issues/36674) posté par Loris le 29/12, [PR #30](https://github.com/lutece-platform/lutece-auth-plugin-oauth2/pull/30) ouverte le même jour (`47a57d9`).
-- **Ce que la PR apporte** : les applications suivent déjà la langue du navigateur (aucun sélecteur de langue pour les usagers), donc Keycloak et
+- **Ce que la PR apporte** : les applications suivent déjà la langue du navigateur (le menu de langue des usagers ne fait que traduire la page affichée, avec Google), donc Keycloak et
   l'application sont en général d'accord sans elle. Elle compte quand le site est limité à une langue : site en français seul et navigateur en
   anglais, la connexion s'affichait en anglais.
 - **Mails** : l'inscription enregistre la langue du compte, qui sert ensuite pour tous ses mails, même si le site est affiché dans une autre langue.

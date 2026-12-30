@@ -192,14 +192,24 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 - **Toujours désactivé par défaut** : `citelibre.telemetry.disabled=false` l'active pour les applications et pour Keycloak.
 - **Données personnelles** : retirées des traces (paramètres des adresses, IP, comptes, sessions). Les journaux peuvent en garder : IP et compte d'une
   connexion ratée, texte saisi par un visiteur.
-- **Défaut trouvé dans Open Liberty** : pas de trace pour une page en erreur 500 (voir les points ouverts). Le tableau « Pages en erreur » lit donc les journaux.
-- **Défaut de l'étape 1 trouvé et corrigé : le monitoring pouvait bloquer Solr.** Si l'exporteur demande ses mesures pendant que Solr 9.1.1 charge son
-  index, les deux s'attendent et la recherche reste en panne jusqu'au prochain redémarrage. Vu une fois lors d'un redéploiement, confirmé par l'état des fils
-  d'exécution de Solr, pas reproduit en 16 redémarrages. Solr a maintenant un contrôle de démarrage (`startupProbe`) : aucune demande ne lui parvient avant que l'index soit prêt,
-  et il est relancé s'il se fige. Vérifié dans les deux cas.
-- **Coût mesuré** : environ 200 Mo de mémoire au repos et 320 Mo en charge pour les trois outils, 0,5 à 1,3 ms de plus par page.
-- **Testé** sur un minikube jetable avec des visites simulées, en français et en anglais : installation, redéploiement, liens cliqués dans Grafana,
-  mail d'alerte reçu, coupure de MariaDB, 300 traces relues sans donnée personnelle, télémétrie désactivée. Pas testé : HTTPS, plusieurs serveurs, un vrai serveur de mail.
+- **Coût mesuré** pendant l'essai : environ 200 Mo de mémoire au repos et 320 Mo en charge pour les trois outils, 0,5 à 1,3 ms de plus par page.
+
+Bilan des essais, sur un minikube jetable (supprimé) avec des visites simulées. Quatre défauts trouvés, trois corrigés et un contourné :
+
+1. **Le monitoring pouvait bloquer Solr, corrigé** (`59610e0`). Il venait de l'étape 1, déjà poussée. Si l'exporteur demande ses mesures pendant que Solr 9.1.1
+   charge son index, les deux s'attendent : la recherche reste en panne jusqu'au prochain redémarrage et Kubernetes ne voit rien. Vu une fois lors d'un
+   redéploiement et confirmé par l'état des fils d'exécution de Solr, mais pas reproduit en 16 redémarrages. Solr a maintenant un contrôle de démarrage
+   (`startupProbe`) : aucune demande ne lui parvient avant que l'index soit prêt, et il est relancé s'il se fige. Vérifié dans les deux cas.
+2. **Données personnelles dans les traces de Keycloak, corrigé** : l'identifiant, l'adresse IP et la session se trouvaient dans les événements joints aux
+   traces, que le filtre ne regardait pas. Plus rien dans les 300 traces relues après la correction.
+3. **Pas de trace pour une page en erreur 500, contourné** : bug d'Open Liberty (voir les points ouverts). « Pages en erreur » lit donc les journaux, et le lien
+   « Loki » montre tous les messages de la même demande.
+4. **Avertissement de Keycloak à chaque démarrage, corrigé** : les réglages des traces lui étaient transmis même télémétrie coupée.
+
+- **Vérifié** : installation, redéploiement, tableaux de bord en français et en anglais, liens entre journaux, traces et courbes, alerte reçue par mail puis levée,
+  coupure de MariaDB, télémétrie désactivée (plus aucune trace envoyée).
+- **Pas testé** : HTTPS, plusieurs serveurs, un vrai serveur de mail.
+- **À décider** : signaler le bug à Open Liberty, ajouter un contrôle de santé à MariaDB et Elasticsearch (voir les points ouverts).
 - **Documentation publique** : partie « Journaux et traces » dans la page d'exploitation, en français et en anglais, avec sa capture.
 
 ### 2026-12-29 : correction de la traduction Google proposée à `lutece-core` (LUT-36897, PR #1009)

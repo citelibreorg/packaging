@@ -19,7 +19,7 @@ récentes en haut.
 | Pom v8 et runtime Liberty | `packaging` / `migration-v8` | ✅ starters 8.0.0-beta-05 (core 8.1.0-beta-01) depuis le 24/12 ; les trois applications testées avec la plateforme `demo` ; procédure de reprise d'une base v7 poussée (`e288797`) |
 | `demo` | `demo` / `migration-v8` | ✅ les trois applications adaptées et testées, Elasticsearch et Kibana compris, nouvelle page d'accueil, poussées (`edd47a1`) |
 | `ops` | `ops` / `migration-v8` | 🟡 les trois applications en v8, images locales ; testé sur un minikube jetable, Solr compris ; secrets et mots de passe Keycloak générés au déploiement (`430d92c`, 26/12) ; monitoring facultatif : métriques et alertes (`4e35235`, 29/12), journaux et traces (`cc0b232`, 30/12) ; release Docker Hub v8 à faire |
-| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes (`a33fa72`, 26/12), partie « Surveiller le site » (`849a1ee`, 29/12), journaux et traces (`71ea6cb`, 30/12) ; en français et en anglais depuis le 29/12 |
+| Documentation utilisateur | [citelibreorg/doc](https://github.com/citelibreorg/doc) / `main` | ✅ conteneur optionnel pour `demo` et Kubernetes, publiée sur [GitHub Pages](https://citelibreorg.github.io/doc/) ; page d'exploitation Kubernetes (`a33fa72`, 26/12), partie « Surveiller le site » (`849a1ee`, 29/12), journaux et traces (`71ea6cb`, 30/12) ; nouvelle présentation (`9f257f7`, 30/12) ; en français et en anglais depuis le 29/12 |
 | WonSaaGa (Accra) | [citelibreorg/wonsaaga](https://github.com/citelibreorg/wonsaaga) / `migration-v8` | 🟡 passé en v8 et testé en local (`94ba5bd`), télémétrie activable (`8e71f60`), **pas poussé** : Loris n'a pas l'accès en écriture au dépôt |
 | RendezVous, Particip'EZ, ServiceEZ | `packaging`, `demo`, `ops` | 🟡 Particip'EZ en v8 dans `packaging`, `demo` et `ops`, testé le 23/12 |
 
@@ -64,7 +64,6 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
   `grafana-simple`, `loki-simple`) sont des installations de développement ; une mise à jour chez Yupiik serait utile, à décider.
 - **Open Liberty perd la trace des pages en erreur 500** (26.0.0.11, vu le 30/12) : son filtre de télémétrie ne termine pas la trace quand la page finit par une
   exception. Contourné dans `ops` : ces pages sont lues dans les journaux. À signaler au projet Open Liberty, à décider.
-- **Bases d'`ops` sans contrôle de santé** : MariaDB et Elasticsearch n'ont ni `startupProbe` ni `readinessProbe` (Solr en a un depuis le 30/12). À ajouter ?
 - **`ops` avant une production** : HTTPS à essayer, volumes à adapter (disque d'un nœud, 512 Mo pour MariaDB), sauvegardes à planifier.
 - **Mots de passe d'`ops` encore par défaut** : MariaDB (`root` / `citelibre`), à surcharger au déploiement. À générer aussi, comme ceux de Keycloak ?
 
@@ -181,6 +180,26 @@ Versions attendues de l'équipe Lutece, pas encore publiées le 24/12 : `module-
 
 ## Journal
 
+### 2026-12-30 : aide publique, nouvelle navigation et nouvelle présentation (`doc` `9f257f7`)
+
+- **Barre fixe** en haut : le menu, la langue et le mode clair ou sombre restent visibles. La langue et le mode sont deux bascules qui montrent les deux choix
+  et mettent en valeur celui en cours. Sur téléphone, le menu s'ouvre avec un bouton.
+- **Plan de la page sur le côté**, avec un repère qui suit la lecture ; sur téléphone et tablette, une ligne sous la barre donne la section en cours et ouvre le plan.
+  Changer de langue garde la section lue.
+- **Une ville illustrée**, en perspective comme celle du logo, sert de menu sur l'accueil : la mairie pour les rendez-vous, la rue pour les signalements, le guichet pour
+  les démarches, les maisons pour le compte. Chaque service a sa couleur et son lieu, repris sur ses pages. En mode sombre, la nuit tombe et les fenêtres s'allument.
+  Le dessin est produit par `scripts/ville.py`, sans image achetée ni outil à installer.
+- **Accueil par public** : habitants, agents, équipe technique.
+- **Images** agrandies sans quitter la page, bouton « Copier » sur les commandes. Toujours sans rien charger d'un autre site, et complet sans JavaScript.
+- **Vérifié** sur les 16 pages : tous les liens, sept largeurs d'écran, dans Chrome, Firefox et le moteur de Safari ; modes clair et sombre, menu et plan sur téléphone.
+
+### 2026-12-30 : contrôles de santé de MariaDB et Elasticsearch dans `ops` (`97e440c`)
+
+- **`readinessProbe`** sur les deux : Kubernetes ne leur envoie personne tant qu'elles ne répondent pas, et les signale quand elles ne répondent plus.
+  Pas de relance automatique, volontairement : couper une base pendant une réparation peut abîmer les données.
+- **Testé** sur un minikube jetable, supprimé : installation, redéploiement par-dessus, bases figées exprès (écartées en 15 secondes environ, de retour en 1 seconde, sans
+  redémarrage), Elasticsearch avec mot de passe. Pas testé : Elasticsearch en HTTPS.
+
 ### 2026-12-30 : monitoring d'`ops`, étape 2, journaux et traces (`ops` `59610e0` `cc0b232`, `doc` `71ea6cb`)
 
 - **Ajoutés à `citelibre-monitoring`** : Loki (journaux, 14 jours), Tempo (traces, 3 jours) et Alloy, qui reçoit tout et le trie. Outils open source
@@ -209,7 +228,7 @@ Bilan des essais, sur un minikube jetable (supprimé) avec des visites simulées
 - **Vérifié** : installation, redéploiement, tableaux de bord en français et en anglais, liens entre journaux, traces et courbes, alerte reçue par mail puis levée,
   coupure de MariaDB, télémétrie désactivée (plus aucune trace envoyée).
 - **Pas testé** : HTTPS, plusieurs serveurs, un vrai serveur de mail.
-- **À décider** : signaler le bug à Open Liberty, ajouter un contrôle de santé à MariaDB et Elasticsearch (voir les points ouverts).
+- **À décider** : signaler le bug à Open Liberty (voir les points ouverts).
 - **Documentation publique** : partie « Journaux et traces » dans la page d'exploitation, en français et en anglais, avec sa capture.
 
 ### 2026-12-29 : correction de la traduction Google proposée à `lutece-core` (LUT-36897, PR #1009)
